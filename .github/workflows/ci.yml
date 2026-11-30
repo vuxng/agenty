@@ -5,20 +5,30 @@ on:
     branches: [next, stable]
   pull_request:
     branches: [next, stable]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  # Only PRs share a group; sharing a push group would cancel older pending pushes.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   XCODE_APP: /Applications/Xcode_27.2.app
 
 jobs:
   build:
+    name: build
     # `xcode-27` is GitHub's preview image (macOS 27, arm64). `macos-latest` is still macOS 26,
     # which cannot run a macOS 27 deployment target. Switch back to `macos-latest` once it is 27.
     runs-on: xcode-27
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Runs build-release.sh against a stubbed toolchain; needs macOS (plutil), not 27.
       - name: Test build-release
@@ -53,7 +63,15 @@ jobs:
 
       - name: Install XcodeGen
         if: steps.guard.outputs.supported == 'true'
-        run: brew install xcodegen
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --output xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  xcodegen.zip" | shasum -a 256 -c
+          unzip -q -o xcodegen.zip
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - if: steps.guard.outputs.supported == 'true'
+        run: xcodegen --version
 
       - name: Generate Xcode project
         if: steps.guard.outputs.supported == 'true'
@@ -77,16 +95,34 @@ jobs:
           -derivedDataPath build/DerivedData build CODE_SIGNING_ALLOWED=NO
 
   scripts:
+    name: scripts
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Pinned to match local development; the image's own ShellCheck is older and
       # reports different warnings.
       - name: Lint scripts (ShellCheck 0.11.0)
+        env:
+          PIPX_BIN_DIR: ${{ runner.temp }}
         run: |
-          pipx run --spec shellcheck-py==0.11.0.1 shellcheck --version
-          pipx run --spec shellcheck-py==0.11.0.1 shellcheck scripts/*.sh
+          pipx install shellcheck-py==0.11.0.1
+          "$RUNNER_TEMP/shellcheck" --version
+          "$RUNNER_TEMP/shellcheck" scripts/*.sh
+
+      - name: Lint workflows (actionlint 1.7.12)
+        run: |
+          archive="$RUNNER_TEMP/actionlint_1.7.12_linux_amd64.tar.gz"
+          curl --fail --location --output "$archive" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum -c
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck "$RUNNER_TEMP/shellcheck"
+
+      - name: Audit workflows (zizmor 1.33.1)
+        run: pipx run zizmor==1.33.1 --offline .github/workflows
 
       - name: Test check-version
         run: bash scripts/test-check-version.sh
