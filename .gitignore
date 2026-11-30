@@ -11,8 +11,6 @@ build/
 .build/
 .swiftpm/
 
-# Brainstorming mockups and SDD workspaces (local only)
-
 # Claude Code worktrees
 .claude/worktrees/
 
