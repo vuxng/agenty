@@ -112,10 +112,12 @@ Build a release zip with `scripts/build-release.sh <version>`; the result is in 
 ## Branches & releases
 
 - `next` is the default branch. Open pull requests against it; they are squash-merged.
+- CI checks workflows with actionlint and zizmor. Dependabot opens weekly grouped updates for GitHub Actions and Swift packages against `next`.
 - `stable` holds released code only. Every merge into `stable` is a release.
 - To release, raise `MARKETING_VERSION` in `project.yml` on `next`, open a pull request from `next` to `stable`, and merge it with a merge commit. CI then signs and notarizes the app and publishes the `vX.Y.Z` release. The `version-check` job blocks the pull request if that version is already released.
 - For a hotfix, branch off `stable`, raise the patch version, and merge into `stable`. Then open a pull request from `stable` to `next` so the fix comes back.
 - Maintainers set up the signing secrets once with `scripts/setup-release-secrets.sh`.
+- Verify a release zip's build provenance with `gh attestation verify <zip> --repo vuxng/agenty`.
 - Each release also carries `appcast.xml`, the feed the app reads from `releases/latest/download/appcast.xml`. It is signed with the Sparkle EdDSA key in the `SPARKLE_ED_PRIVATE_KEY` secret, and the release fails if that key does not match `SUPublicEDKey` in `project.yml`. Keep a copy of the key outside the Keychain. If it is lost, installed copies can no longer be updated: generate a new key, ship a release with the new `SUPublicEDKey`, and users must download that release by hand.
 
 ## License
