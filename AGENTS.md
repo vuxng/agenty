@@ -7,7 +7,6 @@ A macOS 27 menu bar app with a main window: SwiftUI, Swift 6 with complete stric
 - `Packages/UsageCore`: all logic and all tests (providers, config backends, the store). It builds and tests with SwiftPM alone.
 - `App/`: the SwiftUI app. It compiles only through `Agenty.xcodeproj`, which XcodeGen generates from `project.yml` and git ignores.
 - `scripts/`: release scripts and their `test-*.sh` tests.
-- `docs/superpowers/`: one spec and one plan per feature, plus spikes, mostly in Vietnamese.
 
 ## Test
 
