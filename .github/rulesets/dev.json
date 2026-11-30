@@ -1,12 +1,12 @@
 {
-  "name": "next",
+  "name": "dev",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
-        "refs/heads/next"
+        "refs/heads/dev"
       ],
       "exclude": []
     }
