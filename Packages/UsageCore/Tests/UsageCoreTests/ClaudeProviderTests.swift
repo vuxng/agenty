@@ -69,6 +69,21 @@ import Testing
         #expect(snapshot.plan == "pro")
     }
 
+    @Test func deniedAccountLookupSkipsServiceOnlyLookup() async {
+        let gate = KeychainAccessGate()
+        let accountRunner = FakeProcessRunner(channel: ScriptedChannel(lines: []))
+        accountRunner.exitCode = 128
+        let serviceRunner = FakeProcessRunner(channel: ScriptedChannel(lines: [liveLogin]))
+        let p = provider([
+            KeychainCredentialSource(account: "someone", gate: gate, runner: accountRunner),
+            KeychainCredentialSource(gate: gate, runner: serviceRunner),
+        ], FakeHTTPClient(status: 200))
+
+        await #expect(throws: UsageError.keychainDenied) { try await p.fetch() }
+        #expect(accountRunner.runCount == 1)
+        #expect(serviceRunner.runCount == 0)
+    }
+
     @Test func sendsRequiredHeaders() async throws {
         let http = try okHTTP()
         _ = try await provider([StaticCredentialSource(fresh)], http).fetch()
