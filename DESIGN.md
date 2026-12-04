@@ -1,6 +1,6 @@
 # Agenty Design Language
 
-> App macOS cho dev dùng Claude, Codex và Grok: theo dõi usage, quản lý cấu hình trên máy.
+> App macOS cho dev dùng Claude, Codex, Grok và OpenCode Go: theo dõi usage, quản lý cấu hình trên máy.
 
 ## 1. Visual Theme
 
@@ -31,6 +31,7 @@ màu của từng provider.
 | Provider Claude | `#D97857` | Trường màu, dấu Markdown |
 | Provider Codex | `#6B6BF2` | Trường màu, dấu Markdown |
 | Provider Grok | `#9AA0A6` | Trường màu |
+| Provider OpenCode Go | `#4FB3A6` | Trường màu |
 
 Màu provider chỉ dùng cho trường màu nền và dấu Markdown trong editor, không dùng cho chữ nội dung hay nút.
 Trang có nhiều chữ dùng trường màu nhạt hơn, chỉ của provider đang chọn.
@@ -119,7 +120,7 @@ Không dùng cho thẻ hay vùng nội dung.
 - Theo light/dark, Dynamic Type và các tuỳ chọn trợ năng của hệ thống.
 
 ### Don't
-- Không thêm `AccentColor`. Màu hex chỉ có ba màu provider.
+- Không thêm `AccentColor`. Màu hex chỉ có bốn màu provider.
 - Không dùng accent cho trang trí hoặc thanh progress.
 - Không tự viết control khi SwiftUI đã có.
 - Không dịch tay traffic light, để toolbar của hệ thống canh.
