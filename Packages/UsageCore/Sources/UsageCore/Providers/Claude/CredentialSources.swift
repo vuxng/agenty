@@ -42,6 +42,7 @@ public final class KeychainAccessGate: Sendable {
 /// would prompt again every few hours. `security` itself always stays allowed.
 public struct KeychainCredentialSource: CredentialSource {
     private let service: String
+    private let account: String?
     private let gate: KeychainAccessGate
     private let runner: any ProcessRunner
     private let executable: URL
@@ -49,12 +50,14 @@ public struct KeychainCredentialSource: CredentialSource {
 
     public init(
         service: String = "Claude Code-credentials",
+        account: String? = nil,
         gate: KeychainAccessGate = KeychainAccessGate(),
         runner: any ProcessRunner,
         executable: URL = URL(filePath: "/usr/bin/security"),
         timeout: Duration = .seconds(60)
     ) {
         self.service = service
+        self.account = account
         self.gate = gate
         self.runner = runner
         self.executable = executable
@@ -63,12 +66,13 @@ public struct KeychainCredentialSource: CredentialSource {
 
     public func load() async throws -> ClaudeCredential? {
         if gate.isDenied { throw CredentialSourceError.accessDenied(errSecUserCanceled) }
+        let accountArguments = account.map { ["-a", $0] } ?? []
         let output: String
         do {
             output = try await withTimeout(timeout) {
                 try await runner.run(
                     executable: executable,
-                    arguments: ["find-generic-password", "-s", service, "-w"],
+                    arguments: ["find-generic-password", "-s", service] + accountArguments + ["-w"],
                     environment: [:],
                     requireSuccessfulExit: true
                 ) { channel in

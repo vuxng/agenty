@@ -32,6 +32,43 @@ import Testing
         #expect(http.requests[0].value(forHTTPHeaderField: "Authorization") == "Bearer fresh")
     }
 
+    private func keychainSource(_ json: String?, account: String? = nil, gate: KeychainAccessGate) -> KeychainCredentialSource {
+        let runner = FakeProcessRunner(channel: ScriptedChannel(lines: json.map { [$0] } ?? []))
+        if json == nil { runner.exitCode = 44 }
+        return KeychainCredentialSource(account: account, gate: gate, runner: runner)
+    }
+
+    private let endedLogin = #"{"claudeAiOauth":{"accessToken":"","expiresAt":0,"loginEnded":"time_limit"}}"#
+    private let liveLogin = #"{"claudeAiOauth":{"accessToken":"placeholder","expiresAt":1793790000000,"subscriptionType":"pro"}}"#
+
+    @Test(arguments: [false, true], [false, true])
+    func usesLiveKeychainLoginInEitherOrder(staleFirst: Bool, withExpiry: Bool) async throws {
+        let gate = KeychainAccessGate()
+        let stale = keychainSource(endedLogin, gate: gate)
+        let live = keychainSource(withExpiry ? liveLogin :
+            #"{"claudeAiOauth":{"accessToken":"placeholder","subscriptionType":"pro"}}"#, account: "someone", gate: gate)
+        let http = try okHTTP()
+        let snapshot = try await provider(staleFirst ? [stale, live] : [live, stale], http).fetch()
+        #expect(snapshot.plan == "pro")
+        #expect(http.requests(path: Self.usagePath).count == 1)
+    }
+
+    @Test func endedKeychainLoginAloneIsExpired() async {
+        let gate = KeychainAccessGate()
+        let missing = keychainSource(nil, account: "someone", gate: gate)
+        let stale = keychainSource(endedLogin, gate: gate)
+        let http = FakeHTTPClient(status: 200)
+        let p = provider([missing, stale], http)
+        await #expect(throws: UsageError.tokenExpired) { try await p.fetch() }
+        #expect(http.requests.isEmpty)
+    }
+
+    @Test func liveKeychainLoginAloneWorks() async throws {
+        let live = keychainSource(liveLogin, account: "someone", gate: KeychainAccessGate())
+        let snapshot = try await provider([live], try okHTTP()).fetch()
+        #expect(snapshot.plan == "pro")
+    }
+
     @Test func sendsRequiredHeaders() async throws {
         let http = try okHTTP()
         _ = try await provider([StaticCredentialSource(fresh)], http).fetch()
