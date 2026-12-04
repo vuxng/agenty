@@ -9,7 +9,7 @@ enum OpenCodeLimitsMapper {
         }
         if data == .null { throw .notLoggedIn }
         guard case .object = data else { throw invalid }
-        guard let go = data["go"] else { throw .noPlan }
+        guard let go = data["go"], go != .null else { throw .noPlan }
 
         let windows = [
             try window(go["rolling"], kind: .session5h),
@@ -22,7 +22,7 @@ enum OpenCodeLimitsMapper {
     }
 
     private static func window(_ meter: JSONValue?, kind: WindowKind) throws(UsageError) -> UsageWindow {
-        guard case .number(let percent)? = meter?["percent"], (0...100).contains(percent),
+        guard case .number(let percent)? = meter?["percent"], (0...1000).contains(percent),
               case .bool(let limited)? = meter?["limited"],
               let milliseconds = meter?["resetsAt"]?.intValue else {
             throw invalid

@@ -23,18 +23,21 @@ import Testing
         ])
     }
 
-    @Test func preservesFractionalPercentAndLimitedFlag() throws {
+    @Test(arguments: [82.5, 100.4, 1000])
+    func preservesFractionalPercentAndLimitedFlag(percent: Double) throws {
         let json = String(decoding: try fixture("opencode-go"), as: UTF8.self)
             .replacingOccurrences(of: #""percent": 0, "limited": false, "resetsAt": 1796444244409"#,
-                                  with: #""percent": 82.5, "limited": true, "resetsAt": 1796444244409"#)
+                                  with: #""percent": \#(percent), "limited": true, "resetsAt": 1796444244409"#)
         let snap = try map(json)
-        #expect(snap.windows.first == UsageWindow(kind: .session5h, usedPercent: 82.5,
+        #expect(snap.windows.first == UsageWindow(kind: .session5h, usedPercent: percent,
             resetsAt: Date(timeIntervalSince1970: 1_796_444_244.409), limited: true))
     }
 
     @Test(arguments: [
         (#"{"data":null}"#, UsageError.notLoggedIn),
         (#"{"data":{"workspace":{"id":"wrk_x","name":"Example","usageURL":"https://opencode.ai/workspace/x/go"},"budgets":[]}}"#,
+         UsageError.noPlan),
+        (#"{"data":{"workspace":{"id":"wrk_x","name":"Example","usageURL":"https://opencode.ai/workspace/x/go"},"go":null,"budgets":[]}}"#,
          UsageError.noPlan),
     ])
     func distinguishesMissingLoginFromMissingPlan(json: String, error: UsageError) {
@@ -45,10 +48,11 @@ import Testing
         ("data", "other"),
         ("rolling", "other"),
         ("\"percent\": 0", "\"percent\": \"0\""),
-        ("\"percent\": 0", "\"percent\": 101"),
+        ("\"percent\": 0", "\"percent\": 1000.1"),
+        ("\"percent\": 0", "\"percent\": -0.1"),
+        ("\"percent\": 0", "\"percent\": 1e400"),
         ("1796444244409", "\"yesterday\""),
         ("\"limited\": false", "\"limited\": 0"),
-        ("\"go\": {", "\"go\": null, \"other\": {"),
     ])
     func rejectsMalformedPayloads(old: String, new: String) throws {
         let json = String(decoding: try fixture("opencode-go"), as: UTF8.self)
