@@ -48,13 +48,16 @@ public struct ClaudeProvider: UsageProvider {
         switch status {
         case 200:
             let windows = try ClaudeUsageParser.windows(from: data)
+            let fetchedAt = now()
+            let profile = await accountProfile(token: credential.accessToken)
             return UsageSnapshot(
                 provider: .claude,
                 plan: credential.plan,
                 windows: windows,
                 credits: nil,
-                fetchedAt: now(),
-                accountEmail: await accountEmail(token: credential.accessToken)
+                fetchedAt: fetchedAt,
+                accountEmail: profile?.email,
+                organizationName: profile?.organizationName
             )
         case 401, 403:
             throw .tokenExpired
@@ -70,8 +73,8 @@ public struct ClaudeProvider: UsageProvider {
     }
 
     /// Fetched once per access token. A failed lookup is retried on the next fetch and never fails the snapshot.
-    private func accountEmail(token: String) async -> String? {
-        if let cached = profileCache.lookup(token) { return cached.email }
+    private func accountProfile(token: String) async -> ProfileCache.Entry? {
+        if let cached = profileCache.lookup(token) { return cached }
         guard let (data, response) = try? await http.data(for: Self.request(Self.profileEndpoint, token: token)) else {
             Self.log.notice("claude profile request failed")
             return nil
@@ -80,15 +83,22 @@ public struct ClaudeProvider: UsageProvider {
             Self.log.notice("claude profile status \(response.statusCode, privacy: .public)")
             return nil
         }
-        let email = Self.email(fromProfile: data)
-        profileCache.store(ProfileCache.Entry(token: token, email: email))
-        return email
+        let profile = Self.profile(from: data, token: token)
+        profileCache.store(profile)
+        return profile
     }
 
-    private static func email(fromProfile data: Data) -> String? {
+    private static func profile(from data: Data, token: String) -> ProfileCache.Entry {
         let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        guard let email = (root?["account"] as? [String: Any])?["email"] as? String, !email.isEmpty else { return nil }
-        return email
+        let email = (root?["account"] as? [String: Any])?["email"] as? String
+        let organization = root?["organization"] as? [String: Any]
+        let name = organization?["name"] as? String
+        let organizationName: String? = switch organization?["organization_type"] as? String {
+        case "claude_team", "claude_enterprise": name.flatMap { $0.isEmpty ? nil : $0 }
+        default: nil
+        }
+        return ProfileCache.Entry(token: token, email: email.flatMap { $0.isEmpty ? nil : $0 },
+                                  organizationName: organizationName)
     }
 
     private static func request(_ url: URL, token: String) -> URLRequest {
@@ -149,11 +159,12 @@ public struct ClaudeProvider: UsageProvider {
     }
 }
 
-/// The profile email for the last access token seen, so `/api/oauth/profile` is hit once per token.
+/// The profile for the last access token seen, so `/api/oauth/profile` is hit once per token.
 private final class ProfileCache: Sendable {
     struct Entry {
         let token: String
         let email: String?
+        let organizationName: String?
     }
 
     private let entry = Mutex<Entry?>(nil)

@@ -54,7 +54,7 @@ If Claude answers with a rate limit, Agenty says so in the popover and waits bef
 
 ## Privacy
 
-- Your tokens never leave your machine, except in the requests sent to `api.anthropic.com` to read your Claude usage and your account email. The email is fetched again only when Agenty starts or Claude Code renews its token, and it is fetched even when the Settings toggle hides it.
+- Your tokens never leave your machine, except in the requests sent to `api.anthropic.com` to read your Claude usage and profile. The profile gives your account email and organization name. It's fetched when Agenty starts or Claude Code renews its token, even when the Settings toggle hides the email.
 - The app never refreshes tokens. Claude Code refreshes its own login; if it has expired, open Claude Code once.
 - The app never reads `~/.codex/auth.json`. Codex is queried only through its own CLI, which manages its own credentials. The Codex account email comes from there too.
 - The app never reads `~/.grok/auth.json`. Grok is queried only through its own CLI, which manages its own credentials.
