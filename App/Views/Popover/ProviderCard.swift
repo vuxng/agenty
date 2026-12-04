@@ -24,8 +24,8 @@ struct ProviderCard: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             titleRow
-            if showAccountEmail, let email = summary.state.snapshot?.accountEmail {
-                Text(email)
+            if let caption = Formatting.accountCaption(summary.state.snapshot, showEmail: showAccountEmail) {
+                Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

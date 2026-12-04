@@ -63,8 +63,8 @@ struct UsageProviderCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(summary.provider.displayName).font(.title3.weight(.semibold))
-                if showAccountEmail, let email = summary.state.snapshot?.accountEmail {
-                    Text(email)
+                if let caption = Formatting.accountCaption(summary.state.snapshot, showEmail: showAccountEmail) {
+                    Text(caption)
                         .font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
                 }
@@ -272,6 +272,7 @@ private struct UsageCardPreview: View {
     var emptyWindows = false
     var credits: Credits? = Credits(balance: 61862.97, unlimited: false)
     var thresholds = Thresholds()
+    var snapshotOverride: UsageSnapshot? = nil
 
     @State private var store: UsageStore?
 
@@ -288,7 +289,7 @@ private struct UsageCardPreview: View {
         .background { AmbientField(page: .usage, selected: provider) }
         .task {
             let reset = Date().addingTimeInterval(86_400)
-            let snapshot = percent.map { percent in
+            let snapshot = snapshotOverride ?? percent.map { percent in
                 UsageSnapshot(
                     provider: provider, plan: "pro",
                     windows: emptyWindows ? [] : [
@@ -317,6 +318,10 @@ private struct UsageCardPreview: View {
 }
 
 #Preview("Normal") { UsageCardPreview() }
+#Preview("Claude Team") {
+    UsageCardPreview(snapshotOverride: .teamPreview)
+        .defaultAppStorage(teamPreviewDefaults())
+}
 #Preview("Warning") { UsageCardPreview(percent: 84) }
 #Preview("Critical") { UsageCardPreview(percent: 97) }
 #Preview("Custom warning threshold") {
