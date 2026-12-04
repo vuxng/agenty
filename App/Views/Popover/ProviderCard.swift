@@ -25,13 +25,9 @@ struct ProviderCard: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             titleRow
-            if let caption = Formatting.accountCaption(summary.state.snapshot,
-                                                       showEmail: previewShowsAccountEmail ?? showAccountEmail) {
-                Text(caption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+            if let caption = AccountCaption(summary.state.snapshot,
+                                            showEmail: previewShowsAccountEmail ?? showAccountEmail) {
+                caption
                     .padding(.leading, 20) // lines up with the provider name, past the 14 pt logo + 6 pt gap
             }
         }

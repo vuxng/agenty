@@ -2,13 +2,6 @@ import Foundation
 import UsageCore
 
 enum Formatting {
-    static func accountCaption(_ snapshot: UsageSnapshot?, showEmail: Bool) -> String? {
-        let organization = snapshot?.organizationName
-        let email = showEmail ? snapshot?.accountEmail : nil
-        if let organization, let email { return "\(organization) · \(email)" }
-        return organization ?? email
-    }
-
     static func title(_ k: WindowKind) -> LocalizedStringResource {
         switch k {
         case .session5h: "5-hour session"

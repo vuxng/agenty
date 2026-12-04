@@ -57,30 +57,30 @@ struct UsageProviderCard: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ProviderStyle.brandLogo(summary.provider)
-                .resizable().scaledToFit()
-                .frame(width: 20, height: 20)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+        let logoSize: CGFloat = 20
+        let titleSpacing: CGFloat = 8
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: titleSpacing) {
+                ProviderStyle.brandLogo(summary.provider)
+                    .resizable().scaledToFit()
+                    .frame(width: logoSize, height: logoSize)
+                    .accessibilityHidden(true)
                 Text(summary.provider.displayName).font(.title3.weight(.semibold))
-                if let caption = Formatting.accountCaption(summary.state.snapshot,
-                                                           showEmail: previewShowsAccountEmail ?? showAccountEmail) {
-                    Text(caption)
-                        .font(.caption).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 8)
+                if case .loading = summary.state, summary.displayError != nil {
+                    ProgressView().controlSize(.mini)
+                }
+                if let plan = summary.state.snapshot?.displayPlan {
+                    Text(plan)
+                        .font(.caption.weight(.medium))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.fill.secondary, in: .capsule)
                 }
             }
-            Spacer(minLength: 8)
-            if case .loading = summary.state, summary.displayError != nil {
-                ProgressView().controlSize(.mini)
-            }
-            if let plan = summary.state.snapshot?.displayPlan {
-                Text(plan)
-                    .font(.caption.weight(.medium))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.fill.secondary, in: .capsule)
+            if let caption = AccountCaption(summary.state.snapshot,
+                                            showEmail: previewShowsAccountEmail ?? showAccountEmail) {
+                caption.padding(.leading, logoSize + titleSpacing)
             }
         }
     }
