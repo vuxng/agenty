@@ -18,7 +18,7 @@ enum ProviderStyle {
         case .claude: Image(.claudeLogo)
         case .codex: Image(.codexLogo)
         case .grok: Image(.grokLogo)
-        case .opencode: Image(systemName: "chevron.left.forwardslash.chevron.right")
+        case .opencode: Image(.openCodeLogo)
         }
     }
 
@@ -29,7 +29,7 @@ enum ProviderStyle {
         case .codex: Image(.codexBrandLogo)
         // The monochrome mark stays a template, following the foreground color in dark mode.
         case .grok: Image(.grokLogo)
-        case .opencode: logo(p)
+        case .opencode: Image(.openCodeBrandLogo)
         }
     }
 }

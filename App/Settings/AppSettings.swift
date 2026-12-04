@@ -29,8 +29,7 @@ enum SettingsKey {
 enum AppDefaults {
     static let refreshChoices = [1, 2, 5, 10, 15]
 
-    /// People without the Grok CLI should not get an error card.
-    static func isEnabledByDefault(_ id: ProviderID) -> Bool { id != .grok }
+    static func isEnabledByDefault(_ id: ProviderID) -> Bool { id != .grok && id != .opencode }
 
     /// Non-persistent registration defaults.
     static func register(in defaults: UserDefaults) {
