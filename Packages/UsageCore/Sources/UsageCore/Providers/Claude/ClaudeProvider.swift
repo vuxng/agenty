@@ -29,7 +29,7 @@ public struct ClaudeProvider: UsageProvider {
         // A cancelled Keychain read looks like a missing credential; report it as transient instead.
         if Task.isCancelled { throw .network(retryAfter: nil) }
         guard let credential = best else { throw sourceFailure ?? .notLoggedIn }
-        if let expiresAt = credential.expiresAt, expiresAt <= now() {
+        if credential.isStale || (credential.expiresAt.map { $0 <= now() } ?? false) {
             throw sourceFailure ?? .tokenExpired
         }
 
@@ -102,7 +102,7 @@ public struct ClaudeProvider: UsageProvider {
         return request
     }
 
-    /// Largest `expiresAt` wins, `nil` sorts lowest, ties keep the earlier source.
+    /// Stale logins sort last. Otherwise largest `expiresAt` wins, `nil` sorts lowest, ties keep the earlier source.
     /// Also returns the error to report when no source yields a usable credential: a Keychain
     /// refusal wins, then a read that never finished, else `nil` (not logged in, or expired).
     private func bestCredential() async -> (credential: ClaudeCredential?, failure: UsageError?) {
@@ -130,7 +130,11 @@ public struct ClaudeProvider: UsageProvider {
             }
             guard let candidate = loaded else { continue }
             guard let current = best else { best = candidate; continue }
-            if (candidate.expiresAt ?? .distantPast) > (current.expiresAt ?? .distantPast) { best = candidate }
+            if candidate.isStale != current.isStale {
+                if !candidate.isStale { best = candidate }
+            } else if (candidate.expiresAt ?? .distantPast) > (current.expiresAt ?? .distantPast) {
+                best = candidate
+            }
         }
         let failure: UsageError? = keychainDenied ? .keychainDenied : unavailable ? .network(retryAfter: nil) : nil
         return (best, failure)

@@ -9,6 +9,32 @@ import Testing
         #expect(c.accessToken == "tok")
         #expect(c.subscriptionType == "max")
         #expect(c.expiresAt == Date(timeIntervalSince1970: 1_793_759_846.673))
+        #expect(!c.isStale)
+    }
+    @Test func emptyAccessTokenExpiresEvenWithFutureExpiry() throws {
+        let json = #"{"claudeAiOauth":{"accessToken":"","expiresAt":1793759846673}}"#
+        let c = try ClaudeCredential.decode(Data(json.utf8))
+        #expect(c.isStale)
+        #expect(c.expiresAt == Date(timeIntervalSince1970: 0))
+    }
+    @Test(arguments: [#""time_limit""#, "false"])
+    func nonNullLoginEndedExpiresEvenWithToken(marker: String) throws {
+        let json = #"{"claudeAiOauth":{"accessToken":"placeholder","expiresAt":1793759846673,"loginEnded":\#(marker)}}"#
+        let c = try ClaudeCredential.decode(Data(json.utf8))
+        #expect(c.isStale)
+        #expect(c.expiresAt == Date(timeIntervalSince1970: 0))
+    }
+    @Test func loginEndedWithoutAccessTokenStillExpires() throws {
+        let json = #"{"claudeAiOauth":{"loginEnded":"time_limit"}}"#
+        let c = try ClaudeCredential.decode(Data(json.utf8))
+        #expect(c.isStale)
+        #expect(c.expiresAt == Date(timeIntervalSince1970: 0))
+    }
+    @Test func nullLoginEndedLeavesExpiryUnchanged() throws {
+        let json = #"{"claudeAiOauth":{"accessToken":"placeholder","expiresAt":1793759846673,"loginEnded":null}}"#
+        let c = try ClaudeCredential.decode(Data(json.utf8))
+        #expect(!c.isStale)
+        #expect(c.expiresAt == Date(timeIntervalSince1970: 1_793_759_846.673))
     }
     @Test func throwsWithoutClaudeAiOauth() {
         #expect(throws: (any Error).self) { try ClaudeCredential.decode(Data(#"{"mcpOAuth":{}}"#.utf8)) }

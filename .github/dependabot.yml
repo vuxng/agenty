@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: swift
+    directory: /Packages/UsageCore
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      swift:
+        patterns: ["*"]

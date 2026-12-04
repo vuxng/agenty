@@ -7,6 +7,9 @@ public struct ClaudeCredential: Sendable, Equatable {
     public var subscriptionType: String?
     public var rateLimitTier: String?
 
+    private var loginEnded = false
+    var isStale: Bool { accessToken.isEmpty || loginEnded }
+
     public init(accessToken: String, expiresAt: Date?, subscriptionType: String?, rateLimitTier: String? = nil) {
         self.accessToken = accessToken
         self.expiresAt = expiresAt
@@ -23,20 +26,37 @@ public struct ClaudeCredential: Sendable, Equatable {
     public static func decode(_ data: Data) throws -> ClaudeCredential {
         struct Root: Decodable { let claudeAiOauth: OAuth? }
         struct OAuth: Decodable {
+            enum CodingKeys: String, CodingKey {
+                case accessToken, expiresAt, subscriptionType, rateLimitTier, loginEnded
+            }
+
             let accessToken: String?
             let expiresAt: Double?   // epoch milliseconds
             let subscriptionType: String?
             let rateLimitTier: String?
+            let loginEnded: Bool
+
+            init(from decoder: any Decoder) throws {
+                let values = try decoder.container(keyedBy: CodingKeys.self)
+                accessToken = try values.decodeIfPresent(String.self, forKey: .accessToken)
+                expiresAt = try values.decodeIfPresent(Double.self, forKey: .expiresAt)
+                subscriptionType = try values.decodeIfPresent(String.self, forKey: .subscriptionType)
+                rateLimitTier = try values.decodeIfPresent(String.self, forKey: .rateLimitTier)
+                loginEnded = try values.contains(.loginEnded) && !values.decodeNil(forKey: .loginEnded)
+            }
         }
         let root = try JSONDecoder().decode(Root.self, from: data)
-        guard let oauth = root.claudeAiOauth, let token = oauth.accessToken else {
+        guard let oauth = root.claudeAiOauth, oauth.accessToken != nil || oauth.loginEnded else {
             throw UsageError.unexpectedFormat("no claudeAiOauth")
         }
-        return ClaudeCredential(
-            accessToken: token,
+        var credential = ClaudeCredential(
+            accessToken: oauth.accessToken ?? "",
             expiresAt: oauth.expiresAt.map { Date(timeIntervalSince1970: $0 / 1000) },
             subscriptionType: oauth.subscriptionType,
             rateLimitTier: oauth.rateLimitTier
         )
+        credential.loginEnded = oauth.loginEnded
+        if credential.isStale { credential.expiresAt = Date(timeIntervalSince1970: 0) }
+        return credential
     }
 }

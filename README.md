@@ -62,11 +62,13 @@ If Claude answers with a rate limit, Agenty says so in the popover and waits bef
 - Credentials are only read, never written or logged.
 - The update check reads `appcast.xml` from GitHub and sends no account data.
 
-## First run: Keychain prompt
+## Keychain access
 
-The first time Agenty reads Claude Code's credentials from the Keychain, macOS asks for permission. Choose **Always Allow** so it does not ask again.
+Agenty reads Claude Code's login from the Keychain item "Claude Code-credentials" by running `/usr/bin/security`, the same tool Claude Code uses to save it. macOS lets `security` read the item, so no permission dialog appears: not on first run, not after an update, and not after a build from source.
 
-"Always Allow" is remembered per app signature. Releases are all signed with the same Developer ID, so the permission carries over when you update. A build you make from source is ad-hoc signed, so macOS asks again after every rebuild. If you click **Deny**, the app stops asking and shows "Keychain access denied" in the popover until you press **Retry** or relaunch the app.
+Up to 0.5.0, Agenty read the item directly, and macOS asked again every few hours, because each Claude Code token refresh resets the item's access list. Update to 0.5.1 or later if you still see that dialog.
+
+If macOS does ask and you click **Deny**, the app stops asking and shows "Keychain access denied" until you press **Retry** or relaunch the app.
 
 If Claude Code keeps its login in `~/.claude/.credentials.json`, Agenty reads that file too.
 
@@ -109,11 +111,13 @@ Build a release zip with `scripts/build-release.sh <version>`; the result is in 
 
 ## Branches & releases
 
-- `next` is the default branch. Open pull requests against it; they are squash-merged.
+- `dev` is the default branch. Open pull requests against it; they are squash-merged.
+- CI checks workflows with actionlint and zizmor. Dependabot opens weekly grouped updates for GitHub Actions and Swift packages against `dev`. Dependabot does not see Sparkle, which is pinned in `project.yml`; bump it by hand.
 - `stable` holds released code only. Every merge into `stable` is a release.
-- To release, raise `MARKETING_VERSION` in `project.yml` on `next`, open a pull request from `next` to `stable`, and merge it with a merge commit. CI then signs and notarizes the app and publishes the `vX.Y.Z` release. The `version-check` job blocks the pull request if that version is already released.
-- For a hotfix, branch off `stable`, raise the patch version, and merge into `stable`. Then open a pull request from `stable` to `next` so the fix comes back.
+- To release, raise `MARKETING_VERSION` in `project.yml` on `dev`, open a pull request from `dev` to `stable`, and merge it with a merge commit. CI then signs and notarizes the app and publishes the `vX.Y.Z` release. The `version-check` job blocks the pull request if that version is already released.
+- For a hotfix, branch off `stable`, raise the patch version, and merge into `stable`. Then open a pull request from `stable` to `dev` so the fix comes back.
 - Maintainers set up the signing secrets once with `scripts/setup-release-secrets.sh`.
+- Verify a release zip's build provenance with `gh attestation verify <zip> --repo vuxng/agenty`.
 - Each release also carries `appcast.xml`, the feed the app reads from `releases/latest/download/appcast.xml`. It is signed with the Sparkle EdDSA key in the `SPARKLE_ED_PRIVATE_KEY` secret, and the release fails if that key does not match `SUPublicEDKey` in `project.yml`. Keep a copy of the key outside the Keychain. If it is lost, installed copies can no longer be updated: generate a new key, ship a release with the new `SUPublicEDKey`, and users must download that release by hand.
 
 ## License
