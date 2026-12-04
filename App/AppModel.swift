@@ -59,6 +59,7 @@ final class AppModel {
         let gate = KeychainAccessGate()
         let claude = ClaudeProvider(
             sources: [
+                KeychainCredentialSource(account: NSUserName(), gate: gate, runner: runner),
                 KeychainCredentialSource(gate: gate, runner: runner),
                 FileCredentialSource(url: home.appending(path: ".claude/.credentials.json")),
             ],

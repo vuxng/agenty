@@ -26,17 +26,27 @@ import Testing
         #expect(try await KeychainCredentialSource(service: service, runner: runner).load() == expected)
     }
 
+    @Test func accountIsPassedBeforePasswordOption() async throws {
+        let runner = FakeProcessRunner(channel: ScriptedChannel(lines: [json]))
+        let source = KeychainCredentialSource(service: service, account: "someone", runner: runner)
+        #expect(try await source.load()?.expiresAt == expected.expiresAt)
+        #expect(runner.arguments == ["find-generic-password", "-s", service, "-a", "someone", "-w"])
+    }
+
     @Test func joinsAllOutputLines() async throws {
         let channel = ScriptedChannel(lines: ["{", String(json.dropFirst())])
         #expect(try await KeychainCredentialSource(service: service,
             runner: FakeProcessRunner(channel: channel)).load() == expected)
     }
 
-    @Test func missingItemReturnsNilWithoutDenyingGate() async throws {
+    @Test(arguments: [false, true])
+    func missingItemReturnsNilWithoutDenyingGate(withAccount: Bool) async throws {
         let gate = KeychainAccessGate()
         let runner = FakeProcessRunner(channel: ScriptedChannel(lines: []))
         runner.exitCode = 44
-        #expect(try await KeychainCredentialSource(service: service, gate: gate, runner: runner).load() == nil)
+        let source = KeychainCredentialSource(service: service, account: withAccount ? "someone" : nil,
+                                             gate: gate, runner: runner)
+        #expect(try await source.load() == nil)
         #expect(!gate.isDenied)
     }
 
