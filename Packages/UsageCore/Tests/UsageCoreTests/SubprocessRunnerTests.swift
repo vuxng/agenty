@@ -65,6 +65,17 @@ import Testing
         #expect(line == "ok")
     }
 
+    @Test func runsInRequestedWorkingDirectory() async throws {
+        let directory = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
+        let runner: any ProcessRunner = SubprocessRunner()
+        let line = try await runner.run(executable: URL(filePath: "/bin/pwd"), arguments: [], environment: [:],
+                                        workingDirectory: directory, requireSuccessfulExit: true) {
+            try await $0.receive()
+        }
+        let actual = try #require(line)
+        #expect(URL(filePath: actual, directoryHint: .isDirectory).resolvingSymlinksInPath() == directory)
+    }
+
     @Test func longLineArrivesWhole() async throws {
         let line = try await SubprocessRunner().run(executable: URL(filePath: "/bin/sh"),
             arguments: ["-c", "head -c 300000 /dev/zero | tr '\\0' a; echo"], environment: [:]) { try await $0.receive() }

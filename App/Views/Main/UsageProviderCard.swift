@@ -98,8 +98,8 @@ struct UsageProviderCard: View {
                     if index > 0 { Divider() }
                     UsageDetailRow(
                         window: window,
-                        level: UsageLevel.of(window.usedPercent, thresholds: store.configuration.thresholds),
-                        showsReset: previous.map { !window.sharesReset(with: $0) } ?? true
+                        level: UsageLevel.of(window, thresholds: store.configuration.thresholds),
+                        showsReset: snapshot.provider == .opencode || (previous.map { !window.sharesReset(with: $0) } ?? true)
                     )
                 }
             }
@@ -139,7 +139,8 @@ struct UsageProviderCard: View {
     private func errorSymbol(_ error: UsageError) -> String {
         switch error {
         case .notLoggedIn, .tokenExpired: "person.crop.circle.badge.exclamationmark"
-        case .cliNotFound: "terminal"
+        case .cliNotFound, .cliTooOld, .cliNoAnswer: "terminal"
+        case .noPlan: "gauge.with.dots.needle.0percent"
         case .keychainDenied: "lock"
         case .unexpectedFormat: "questionmark.diamond"
         case .network: "wifi.slash"
@@ -168,6 +169,9 @@ private struct UsageHero: View {
             .foregroundStyle(level.color ?? .primary)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("\(Int(window.usedPercent.rounded()))%"))
+            if window.limited {
+                Text("Limit reached").font(.caption).foregroundStyle(.red)
+            }
             if let resetsAt = window.resetsAt {
                 UsageResetText(resetsAt: resetsAt)
             }
@@ -192,6 +196,9 @@ private struct UsageDetailRow: View {
                 Text("\(Int(window.usedPercent.rounded()))%")
                     .font(.body.weight(.semibold)).monospacedDigit()
                     .frame(width: 44, alignment: .trailing)
+            }
+            if window.limited {
+                Text("Limit reached").font(.caption).foregroundStyle(.red)
             }
             GeometryReader { geometry in
                 Capsule().fill(.quaternary)

@@ -83,6 +83,7 @@ public actor CLILocator {
         let directories = [
             home.path + "/.local/bin",
             home.path + "/.grok/bin",
+            home.path + "/.opencode/bin",
             "/opt/homebrew/bin",
             "/usr/local/bin",
         ]

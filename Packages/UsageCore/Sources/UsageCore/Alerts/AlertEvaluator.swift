@@ -25,12 +25,12 @@ public func evaluate(
         }
 
         // 2. Hysteresis: well below warning re-arms the alert.
-        if w.usedPercent < Double(thresholds.warning - 5) {
+        if !w.limited && w.usedPercent < Double(thresholds.warning - 5) {
             notified.levels[key] = nil
         }
 
         // 3. Highest threshold crossed, if above what was already notified.
-        let level = [thresholds.warning, thresholds.critical]
+        let level = w.limited ? thresholds.critical : [thresholds.warning, thresholds.critical]
             .filter { w.usedPercent >= Double($0) }
             .max()
         if let level, level > (notified.levels[key] ?? 0) {

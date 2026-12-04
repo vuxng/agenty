@@ -20,6 +20,9 @@ struct WindowRow: View {
                     }
                 }
             }
+            if window.limited {
+                Text("Limit reached").font(.caption).foregroundStyle(.red)
+            }
             ProgressBar(fraction: window.fraction, color: level.color ?? .primary)
         }
     }

@@ -7,6 +7,7 @@ enum Formatting {
         case .session5h: "5-hour session"
         case .weekly: "Weekly"
         case .weeklyModel(let n): "Weekly · \(n)"
+        case .monthly: "Monthly"
         case .billingPeriod: "Monthly credits"
         case .other(let m): m > 0 ? "\(m / 60)h window" : "Usage"
         }

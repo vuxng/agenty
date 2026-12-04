@@ -11,7 +11,7 @@ public struct InstructionsFile: Sendable {
         switch provider {
         case .claude: self.url = home.appendingPathComponent(".claude/CLAUDE.md")
         case .codex: self.url = home.appendingPathComponent(".codex/AGENTS.md")
-        case .grok: preconditionFailure("Grok has no instructions file")
+        case .grok, .opencode: preconditionFailure("\(provider.displayName) has no instructions file")
         }
     }
 

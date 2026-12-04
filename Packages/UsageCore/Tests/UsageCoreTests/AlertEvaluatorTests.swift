@@ -88,4 +88,18 @@ import Testing
         let r = run(old: nil, new: snap([s, weekly(50)]))
         #expect(r.events == [.crossed(.claude, .session5h, threshold: 80)])
     }
+
+    @Test func limitedAtLowUsageNotifiesCriticalOnceThenRearms() {
+        let limited = UsageWindow(kind: .monthly, usedPercent: 42, resetsAt: nil, limited: true)
+        let tripped = UsageSnapshot(provider: .opencode, plan: "Go", windows: [limited], credits: nil, fetchedAt: now)
+        let first = run(old: nil, new: tripped)
+        #expect(first.events == [.crossed(.opencode, .monthly, threshold: 95)])
+        let repeatPoll = run(old: tripped, new: tripped, notified: first.notified)
+        #expect(repeatPoll.events.isEmpty)
+        var clear = tripped
+        clear.windows[0].limited = false
+        let rearmed = run(old: tripped, new: clear, notified: repeatPoll.notified)
+        #expect(rearmed.events.isEmpty)
+        #expect(run(old: clear, new: tripped, notified: rearmed.notified).events == first.events)
+    }
 }

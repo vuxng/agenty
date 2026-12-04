@@ -50,7 +50,7 @@ public final class UsageStore {
             .map { id in
                 let state = states[id] ?? .idle
                 let window = state.snapshot.flatMap { UsageWindow.mostConstrained(in: $0.windows) }
-                let level = window.map { UsageLevel.of($0.usedPercent, thresholds: configuration.thresholds) } ?? .normal
+                let level = window.map { UsageLevel.of($0, thresholds: configuration.thresholds) } ?? .normal
                 return ProviderSummary(provider: id, state: state, window: window, level: level, isStale: isStale(id),
                                        displayError: displayError(id))
             }
