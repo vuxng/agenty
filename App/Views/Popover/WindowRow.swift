@@ -8,22 +8,29 @@ struct WindowRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("\(Text(Formatting.title(window.kind))) · \(Int(window.usedPercent.rounded()))%")
-                    .font(.subheadline.weight(.medium))
-                Spacer()
-                if showsReset, let resetsAt = window.resetsAt {
-                    TimelineView(.everyMinute) { context in
-                        Text(Formatting.reset(.make(resetsAt: resetsAt, now: context.date), now: context.date))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+            let title = Text("\(Text(Formatting.title(window.kind))) · \(Int(window.usedPercent.rounded()))%")
+                .font(.subheadline.weight(.medium))
+            if window.limited {
+                LimitedMeterLabel(title: title)
+                reset
+            } else {
+                HStack {
+                    title
+                    Spacer()
+                    reset
                 }
             }
-            if window.limited {
-                Text("Limit reached").font(.caption).foregroundStyle(.red)
-            }
             ProgressBar(fraction: window.fraction, color: level.color ?? .primary)
+        }
+    }
+
+    @ViewBuilder private var reset: some View {
+        if showsReset, let resetsAt = window.resetsAt {
+            TimelineView(.everyMinute) { context in
+                Text(Formatting.reset(.make(resetsAt: resetsAt, now: context.date), now: context.date))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

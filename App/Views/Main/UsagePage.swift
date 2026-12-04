@@ -28,6 +28,7 @@ struct UsagePage: View {
                     .padding(24)
                     .frame(maxWidth: .infinity)
                 }
+                .scrollEdgeEffectStyle(.hard, for: .top)
                 .defaultScrollAnchor(.center, for: .alignment)
             }
         }

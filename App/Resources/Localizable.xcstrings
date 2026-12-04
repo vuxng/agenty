@@ -679,12 +679,12 @@
         }
       }
     },
-    "No Go plan in this OpenCode workspace" : {
+    "No Go plan in this OpenCode workspace — sign in again and pick the workspace with Go" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không gian làm việc OpenCode này không có gói Go"
+            "value" : "Không gian làm việc OpenCode này không có gói Go — đăng nhập lại và chọn không gian làm việc có gói Go"
           }
         }
       }

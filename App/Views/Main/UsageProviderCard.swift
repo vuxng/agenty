@@ -155,23 +155,26 @@ private struct UsageHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                UsageLevelIcon(level: level)
-                Text(Formatting.title(window.kind)).font(.headline).foregroundStyle(.secondary)
+            let title = Text(Formatting.title(window.kind)).font(.headline).foregroundStyle(.secondary)
+            if window.limited {
+                LimitedMeterLabel(title: title)
+            } else {
+                HStack(spacing: 8) {
+                    UsageLevelIcon(level: level)
+                    title
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: String(Int(window.usedPercent.rounded())))
                     .font(.system(size: 112, weight: .thin, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: "%").font(.largeTitle.weight(.thin)).fontDesign(.rounded)
             }
             .foregroundStyle(level.color ?? .primary)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("\(Int(window.usedPercent.rounded()))%"))
-            if window.limited {
-                Text("Limit reached").font(.caption).foregroundStyle(.red)
-            }
             if let resetsAt = window.resetsAt {
                 UsageResetText(resetsAt: resetsAt)
             }
@@ -187,18 +190,23 @@ private struct UsageDetailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                UsageLevelIcon(level: level)
-                Text(Formatting.title(window.kind)).font(.body)
+                let title = Text(Formatting.title(window.kind)).font(.body)
+                if window.limited {
+                    LimitedMeterLabel(title: title)
+                } else {
+                    UsageLevelIcon(level: level)
+                    title
+                }
                 Spacer(minLength: 8)
-                if showsReset, let resetsAt = window.resetsAt {
+                if !window.limited, showsReset, let resetsAt = window.resetsAt {
                     UsageResetText(resetsAt: resetsAt)
                 }
                 Text("\(Int(window.usedPercent.rounded()))%")
                     .font(.body.weight(.semibold)).monospacedDigit()
                     .frame(width: 44, alignment: .trailing)
             }
-            if window.limited {
-                Text("Limit reached").font(.caption).foregroundStyle(.red)
+            if window.limited, showsReset, let resetsAt = window.resetsAt {
+                UsageResetText(resetsAt: resetsAt)
             }
             GeometryReader { geometry in
                 Capsule().fill(.quaternary)

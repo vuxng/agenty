@@ -28,7 +28,7 @@ enum Formatting {
                 let text = date.formatted(Date.FormatStyle().weekday(.abbreviated).hour().minute())
                 return "resets \(text)"
             }
-            let text = date.formatted(Date.FormatStyle().month(.abbreviated).day())
+            let text = date.formatted(Date.FormatStyle().month(.abbreviated).day().hour().minute())
             return "resets \(text)"
         }
     }

@@ -63,7 +63,7 @@ struct ProviderErrorContent: View {
         case .cliNotFound: return "\(name) CLI not found"
         case .cliTooOld: return "OpenCode is too old — update it to 2.2 or later"
         case .cliNoAnswer: return "OpenCode didn't answer — try `opencode service restart`"
-        case .noPlan: return "No Go plan in this OpenCode workspace"
+        case .noPlan: return "No Go plan in this OpenCode workspace — sign in again and pick the workspace with Go"
         case .network: return "Can't reach \(name) — will retry"
         case .rateLimited: return "\(name) is limiting requests — will retry"
         case .unexpectedFormat: return "API format changed"
