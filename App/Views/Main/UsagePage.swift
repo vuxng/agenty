@@ -12,10 +12,16 @@ struct UsagePage: View {
                 ContentUnavailableView("No providers enabled", systemImage: "gauge")
             } else {
                 ScrollView {
-                    HStack(alignment: .top, spacing: 24) {
-                        ForEach(summaries) { summary in
-                            UsageProviderCard(summary: summary, store: store, onRetryKeychain: onRetryKeychain)
-                                .frame(maxWidth: summaries.count == 1 ? 468 : .infinity)
+                    Group {
+                        if summaries.count == 4 {
+                            let column = GridItem(.flexible(), spacing: 24, alignment: .top)
+                            LazyVGrid(columns: [column, column], spacing: 24) {
+                                cards(summaries)
+                            }
+                        } else {
+                            HStack(alignment: .top, spacing: 24) {
+                                cards(summaries)
+                            }
                         }
                     }
                     .frame(maxWidth: 960)
@@ -27,6 +33,13 @@ struct UsagePage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { Task { await store.refreshIfOlder(than: .seconds(60)) } }
+    }
+
+    private func cards(_ summaries: [ProviderSummary]) -> some View {
+        ForEach(summaries) { summary in
+            UsageProviderCard(summary: summary, store: store, onRetryKeychain: onRetryKeychain)
+                .frame(maxWidth: summaries.count == 1 ? 468 : .infinity)
+        }
     }
 }
 

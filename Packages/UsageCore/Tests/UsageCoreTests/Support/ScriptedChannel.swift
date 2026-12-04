@@ -10,20 +10,24 @@ final class ScriptedChannel: LineChannel, @unchecked Sendable {
         var sent: [JSONValue] = []
         var inputFinished = false
         var hangsWhenEmpty = false
+        var didEndHangingRead = false
         var sendError: (any Error)?
     }
 
     private let state: Mutex<State>
     private let responder: @Sendable (JSONValue) -> [String]
+    private let onHangingRead: (@Sendable () -> Void)?
 
     init(responder: @escaping @Sendable (JSONValue) -> [String]) {
         self.state = Mutex(State(queue: []))
         self.responder = responder
+        self.onHangingRead = nil
     }
 
-    init(lines: [String]) {
+    init(lines: [String], onHangingRead: (@Sendable () -> Void)? = nil) {
         self.state = Mutex(State(queue: lines))
         self.responder = { _ in [] }
+        self.onHangingRead = onHangingRead
     }
 
     var hangsWhenEmpty: Bool {
@@ -39,6 +43,7 @@ final class ScriptedChannel: LineChannel, @unchecked Sendable {
 
     var sent: [JSONValue] { state.withLock { $0.sent } }
     var inputFinished: Bool { state.withLock { $0.inputFinished } }
+    var didEndHangingRead: Bool { state.withLock { $0.didEndHangingRead } }
 
     func send(_ line: String) async throws {
         if let error = sendError { throw error }
@@ -57,6 +62,8 @@ final class ScriptedChannel: LineChannel, @unchecked Sendable {
         }
         if let line = next.line { return line }
         if next.hang {
+            defer { state.withLock { $0.didEndHangingRead = true } }
+            onHangingRead?()
             try await Task.sleep(for: .seconds(3600))
         }
         return nil

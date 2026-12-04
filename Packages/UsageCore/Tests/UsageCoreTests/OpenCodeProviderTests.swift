@@ -99,12 +99,20 @@ import Testing
         }
     }
 
-    @Test func cancellationIsNetwork() async {
-        let channel = ScriptedChannel(lines: [])
+    @Test func cancellationIsNetwork() async throws {
+        let (started, signal) = StubProvider.makeGate()
+        let channel = ScriptedChannel(lines: [], onHangingRead: { signal.yield(()) })
         channel.hangsWhenEmpty = true
         let p = provider(FakeProcessRunner(channel: channel))
         let task = Task { try await p.fetch() }
+        defer { task.cancel() }
+        let reading = try await withTimeout(.seconds(5)) {
+            var reads = started.makeAsyncIterator()
+            return await reads.next() != nil
+        }
+        try #require(reading)
         task.cancel()
         await #expect(throws: UsageError.network(retryAfter: nil)) { try await task.value }
+        #expect(channel.didEndHangingRead)
     }
 }
