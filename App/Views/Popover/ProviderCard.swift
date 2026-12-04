@@ -7,6 +7,7 @@ struct ProviderCard: View {
     var onRetryKeychain: @MainActor () -> Void = {}
 
     @AppStorage(SettingsKey.showAccountEmail) private var showAccountEmail = false
+    @Environment(\.previewShowsAccountEmail) private var previewShowsAccountEmail
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -24,7 +25,8 @@ struct ProviderCard: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             titleRow
-            if let caption = Formatting.accountCaption(summary.state.snapshot, showEmail: showAccountEmail) {
+            if let caption = Formatting.accountCaption(summary.state.snapshot,
+                                                       showEmail: previewShowsAccountEmail ?? showAccountEmail) {
                 Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)

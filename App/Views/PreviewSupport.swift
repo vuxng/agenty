@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import UsageCore
 
 struct PreviewUsageProvider: UsageProvider {
@@ -22,10 +22,8 @@ func previewStore(_ results: [ProviderID: Result<UsageSnapshot, UsageError>]) as
     return store
 }
 
-func teamPreviewDefaults() -> UserDefaults {
-    let defaults = UserDefaults(suiteName: "io.github.vuxng.Agenty.team-preview")!
-    defaults.set(true, forKey: SettingsKey.showAccountEmail)
-    return defaults
+extension EnvironmentValues {
+    @Entry var previewShowsAccountEmail: Bool? = nil
 }
 
 extension UsageSnapshot {

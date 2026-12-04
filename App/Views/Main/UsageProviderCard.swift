@@ -7,6 +7,7 @@ struct UsageProviderCard: View {
     let onRetryKeychain: @MainActor () -> Void
 
     @AppStorage(SettingsKey.showAccountEmail) private var showAccountEmail = false
+    @Environment(\.previewShowsAccountEmail) private var previewShowsAccountEmail
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -63,7 +64,8 @@ struct UsageProviderCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(summary.provider.displayName).font(.title3.weight(.semibold))
-                if let caption = Formatting.accountCaption(summary.state.snapshot, showEmail: showAccountEmail) {
+                if let caption = Formatting.accountCaption(summary.state.snapshot,
+                                                           showEmail: previewShowsAccountEmail ?? showAccountEmail) {
                     Text(caption)
                         .font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
@@ -320,7 +322,7 @@ private struct UsageCardPreview: View {
 #Preview("Normal") { UsageCardPreview() }
 #Preview("Claude Team") {
     UsageCardPreview(snapshotOverride: .teamPreview)
-        .defaultAppStorage(teamPreviewDefaults())
+        .environment(\.previewShowsAccountEmail, true)
 }
 #Preview("Warning") { UsageCardPreview(percent: 84) }
 #Preview("Critical") { UsageCardPreview(percent: 97) }

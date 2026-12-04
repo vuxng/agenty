@@ -90,15 +90,18 @@ public struct ClaudeProvider: UsageProvider {
 
     private static func profile(from data: Data, token: String) -> ProfileCache.Entry {
         let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        let email = (root?["account"] as? [String: Any])?["email"] as? String
+        let email = nonEmptyString((root?["account"] as? [String: Any])?["email"])
         let organization = root?["organization"] as? [String: Any]
-        let name = organization?["name"] as? String
         let organizationName: String? = switch organization?["organization_type"] as? String {
-        case "claude_team", "claude_enterprise": name.flatMap { $0.isEmpty ? nil : $0 }
+        case "claude_team", "claude_enterprise": nonEmptyString(organization?["name"])
         default: nil
         }
-        return ProfileCache.Entry(token: token, email: email.flatMap { $0.isEmpty ? nil : $0 },
-                                  organizationName: organizationName)
+        return ProfileCache.Entry(token: token, email: email, organizationName: organizationName)
+    }
+
+    private static func nonEmptyString(_ value: Any?) -> String? {
+        guard let string = value as? String, !string.isEmpty else { return nil }
+        return string
     }
 
     private static func request(_ url: URL, token: String) -> URLRequest {

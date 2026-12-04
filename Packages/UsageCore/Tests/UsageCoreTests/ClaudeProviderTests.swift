@@ -171,6 +171,7 @@ import Testing
         (#"{"organization_type":"claude_pro","name":"Example Org"}"#, nil),
         (#"{"name":"Example Org"}"#, nil),
         (#"{"organization_type":"claude_team","name":""}"#, nil),
+        (#"{"organization_type":"claude_team"}"#, nil),
     ])
     func onlyKeepsNonEmptyNamesForSupportedOrganizations(organization: String, expected: String?) async throws {
         let body = Data(#"{"organization":\#(organization)}"#.utf8)
