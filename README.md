@@ -121,10 +121,7 @@ Build a release zip with `scripts/build-release.sh <version>`; the result is in 
 - Each release also carries `appcast.xml`, the feed the app reads from `releases/latest/download/appcast.xml`. It is signed with the Sparkle EdDSA key in the `SPARKLE_ED_PRIVATE_KEY` secret, and the release fails if that key does not match `SUPublicEDKey` in `project.yml`. Keep a copy of the key outside the Keychain. If it is lost, installed copies can no longer be updated: generate a new key, ship a release with the new `SUPublicEDKey`, and users must download that release by hand.
 - A release is accepted only after two checks on the published release. The appcast and the asset list alone do not count.
   1. Download `Agenty-<version>-arm64.zip` and its `.sha256` from the release page, not from the build output. Check the checksum, the signature and notarization (`codesign --verify --deep --strict -v` and `spctl -a -vv` on the unzipped app), and the build provenance (`gh attestation verify <zip> --repo vuxng/agenty`).
-  2. Install the previous release on a disposable install, never the Agenty you use, and let Sparkle find the new version from the public appcast and install it. Confirm the app now reports the new version. Prefer a separate macOS user. A copy in a temporary folder shares Sparkle's settings and cache with your installed Agenty, so if you use one:
-     - Launch it with `open -n --env CFFIXED_USER_HOME=<tmp> --env HOME=<tmp> --env CODEX_HOME=<tmp>/.codex --env GROK_HOME=<tmp>/.grok`, on a fake home whose preferences turn every provider off.
-     - At "Ready to Install", quit the copy instead of clicking "Install and Relaunch". Sparkle's relaunch drops that environment and would read your real settings. Sparkle installs on quit; relaunch the copy yourself with the same command.
-     - Expect Sparkle keys such as `SULastCheckTime` to land in your real preferences anyway.
+  2. Install the previous release on a disposable install, never the Agenty you use, and let Sparkle find the new version from the public appcast and install it. Confirm the app now reports the new version. Run this check only under a separate macOS user account, never your own. A copy in a temporary folder is not enough: it still writes Sparkle settings such as `SULastCheckTime` to your real preferences.
 
 ## License
 
