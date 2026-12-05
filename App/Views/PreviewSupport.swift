@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import UsageCore
 
 struct PreviewUsageProvider: UsageProvider {
@@ -22,7 +22,18 @@ func previewStore(_ results: [ProviderID: Result<UsageSnapshot, UsageError>]) as
     return store
 }
 
+extension EnvironmentValues {
+    @Entry var previewShowsAccountEmail: Bool? = nil
+}
+
 extension UsageSnapshot {
+    static var teamPreview: UsageSnapshot {
+        var snapshot = preview(.claude, percent: 42, plan: "Team")
+        snapshot.accountEmail = "member@example.com"
+        snapshot.organizationName = "Example Team for Applied Research and International Product Development"
+        return snapshot
+    }
+
     static func preview(_ provider: ProviderID, percent: Double, plan: String? = "Pro") -> UsageSnapshot {
         UsageSnapshot(
             provider: provider,

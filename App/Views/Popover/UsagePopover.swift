@@ -74,6 +74,11 @@ private let loadedResults: [ProviderID: Result<UsageSnapshot, UsageError>] = [
 
 #Preview("Loaded") { PreviewHost { await previewStore(loadedResults) } }
 
+#Preview("Claude Team") {
+    PreviewHost { await previewStore([.claude: .success(.teamPreview)]) }
+        .environment(\.previewShowsAccountEmail, true)
+}
+
 #Preview("Loading") {
     PreviewHost {
         let store = UsageStore(
