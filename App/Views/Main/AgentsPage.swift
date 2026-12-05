@@ -13,6 +13,7 @@ struct AgentsPage: View {
         Group {
             if let document = model.agents[model.selectedProvider] {
                 AgentsPageContent(document: document, selection: $model.selectedProvider,
+                                  providers: ProviderID.allCases.filter { model.agents[$0] != nil },
                                   openURL: $openURL, onChoosePath: {
                     guard let path = ExecutablePicker.choose() else { return }
                     UserDefaults.standard.set(path, forKey: SettingsKey.providerPath(.codex))
@@ -36,6 +37,7 @@ struct AgentsPage: View {
 private struct AgentsPageContent: View {
     let document: AgentsDocument
     @Binding var selection: ProviderID
+    let providers: [ProviderID]
     @Binding var openURL: URL?
     let onChoosePath: () -> Void
 
@@ -65,7 +67,7 @@ private struct AgentsPageContent: View {
         VStack(alignment: .leading, spacing: 16) {
             PageHeader(title: title, path: directory.displayPath(of: directory.url),
                        revealURL: document.listing?.folderExists == true ? directory.url : nil) {
-                ProviderSelector(selection: $selection, providers: ProviderID.allCases)
+                ProviderSelector(selection: $selection, providers: providers)
             } trailing: {}
 
             if document.listing?.usesClaudeAgents == true {
@@ -145,6 +147,7 @@ private struct AgentsPagePreview: View {
         Group {
             if let document {
                 AgentsPageContent(document: document, selection: .constant(provider),
+                                  providers: [provider],
                                   openURL: $openURL, onChoosePath: {})
             } else {
                 ProgressView()

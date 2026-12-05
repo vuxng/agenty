@@ -7,6 +7,7 @@ struct ProviderCard: View {
     var onRetryKeychain: @MainActor () -> Void = {}
 
     @AppStorage(SettingsKey.showAccountEmail) private var showAccountEmail = false
+    @Environment(\.previewShowsAccountEmail) private var previewShowsAccountEmail
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -24,12 +25,9 @@ struct ProviderCard: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             titleRow
-            if showAccountEmail, let email = summary.state.snapshot?.accountEmail {
-                Text(email)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+            if let caption = AccountCaption(summary.state.snapshot,
+                                            showEmail: previewShowsAccountEmail ?? showAccountEmail) {
+                caption
                     .padding(.leading, 20) // lines up with the provider name, past the 14 pt logo + 6 pt gap
             }
         }
@@ -78,8 +76,8 @@ struct ProviderCard: View {
                 ForEach(Array(snapshot.windows.enumerated()), id: \.offset) { index, window in
                     WindowRow(
                         window: window,
-                        level: UsageLevel.of(window.usedPercent, thresholds: store.configuration.thresholds),
-                        showsReset: index == 0 || !window.sharesReset(with: snapshot.windows[index - 1])
+                        level: UsageLevel.of(window, thresholds: store.configuration.thresholds),
+                        showsReset: snapshot.provider == .opencode || index == 0 || !window.sharesReset(with: snapshot.windows[index - 1])
                     )
                 }
             }

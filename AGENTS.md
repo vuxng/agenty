@@ -51,7 +51,7 @@ A good build prints `** BUILD SUCCEEDED **`. Debug builds are Agenty Dev (`io.gi
 
 - UI follows `DESIGN.md`. Read it before changing a view.
 - Every key in `App/Resources/Localizable.xcstrings` has a `vi` translation with state `translated`. English comes from the key, and `xcstringstool sync` manages any `en` entries. After a build, add new keys with the sync command in the README. Without a build, add each entry by hand in the shape of its neighbours.
-- Credentials are only read, never written or logged. Codex and Grok are reached only through their CLIs, never their `auth.json`. The README's Privacy section is the contract.
+- Credentials are only read, never written or logged by Agenty. Codex and Grok are reached only through their CLIs, never their `auth.json`; OpenCode Go only through the `opencode` CLI, never its credential files or database. The README's Privacy section is the contract.
 
 ## Real user files
 

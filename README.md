@@ -2,7 +2,7 @@
 
 # Agenty
 
-A small macOS menu-bar app that shows how much of your Claude, Codex and Grok subscription limits you have used (the 5-hour session, the weekly window and per-model windows) and when they reset. Grok supports usage and the Agents page, but has no Instructions or Config page.
+A small macOS menu-bar app that shows how much of your Claude, Codex, Grok and OpenCode Go subscription limits you have used (the 5-hour session, weekly and monthly windows, and per-model windows) and when they reset. Grok supports usage and the Agents page, but has no Instructions or Config page; OpenCode Go supports usage only.
 
 <img src="docs/images/popover.png" width="340" alt="The Agenty popover with sample data: Claude at 42% of its 5-hour session and 64% of its weekly limit, Codex at 83% of its weekly limit">
 
@@ -10,7 +10,7 @@ A small macOS menu-bar app that shows how much of your Claude, Codex and Grok su
 
 - Menu-bar glyph in three styles (bars, a single ring, or each provider's logo with its percentage) so you can see at a glance whether a limit is close.
 - Popover with every window, its percentage and its reset time, plus your plan and any credit balance.
-- Main window with Usage, Instructions, Config and Agents pages, opened with the Open Agenty button in the popover. Usage shows your Claude, Codex and Grok limits side by side.
+- Main window with Usage, Instructions, Config and Agents pages, opened with the Open Agenty button in the popover. Usage shows your Claude, Codex, Grok and OpenCode Go limits side by side.
 - Instructions page to edit `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` in Markdown. Save with the Save button or Command-S; Agenty creates the file if it is missing. Changes apply to new sessions. If Codex is using `AGENTS.override.md`, the page warns that it ignores `AGENTS.md`.
 - Usage turns orange and red at levels you choose, 80% and 95% by default.
 - Notifications at those levels and when a limit resets.
@@ -30,7 +30,7 @@ Open Settings with the gear in the popover.
 <img src="docs/images/settings.png" width="460" alt="The Notifications pane of the Agenty settings window">
 
 - **General:** launch at login, refresh interval, what the menu bar shows, the account email, and updates.
-- **Providers:** turn Claude, Codex and Grok on or off. Grok is off by default; turn it on here to track its usage. Set the path to `codex` or `grok` if Agenty does not find it on its own.
+- **Providers:** turn Claude, Codex, Grok and OpenCode Go on or off. Grok and OpenCode Go are off by default; turn one on here to track its usage. Set the path to `codex`, `grok` or `opencode` if Agenty does not find it on its own.
 - **Notifications:** turn notifications on or off, and set the warning and critical levels. The levels also set the usage colors, so they still apply with notifications off.
 
 ## Supported providers
@@ -40,27 +40,34 @@ Open Settings with the gear in the popover.
 | Claude (Claude Code) | Supported |
 | Codex (Codex CLI) | Supported |
 | Grok (Grok CLI) | Supported, usage and Agents |
+| OpenCode Go (OpenCode CLI) | Supported, usage only |
 
 ## Requirements
 
 - macOS 27 on Apple Silicon (arm64 only)
-- Signed in to the CLIs you want to track: `claude`, `codex` and `grok`
+- Signed in to the CLIs you want to track: `claude`, `codex`, `grok` and `opencode`
+- For OpenCode Go, an OpenCode account sign-in (`opencode auth login opencode --method device`; a plain API-key login does not expose usage) and OpenCode 2.2 or later
 
 ## Warning: unofficial APIs
 
-Agenty relies on endpoints and methods that are not public, documented APIs: `/api/oauth/usage` and `/api/oauth/profile` (Claude), `codex app-server` (Codex), and `_x.ai/billing` through `grok agent` (Grok). They can change or break at any time without notice.
+Agenty relies on endpoints and methods that are not public, documented APIs: `/api/oauth/usage` and `/api/oauth/profile` (Claude), `codex app-server` (Codex), `_x.ai/billing` through `grok agent` (Grok), and the experimental `/api/experimental/usage/limits` route through `opencode api` (OpenCode Go). They can change or break at any time without notice.
 
 If Claude answers with a rate limit, Agenty says so in the popover and waits before asking again, even if you press Refresh.
 
 ## Privacy
 
-- Your tokens never leave your machine, except in the requests sent to `api.anthropic.com` to read your Claude usage and your account email. The email is fetched again only when Agenty starts or Claude Code renews its token, and it is fetched even when the Settings toggle hides it.
-- The app never refreshes tokens. Claude Code refreshes its own login; if it has expired, open Claude Code once.
-- The app never reads `~/.codex/auth.json`. Codex is queried only through its own CLI, which manages its own credentials. The Codex account email comes from there too.
-- The app never reads `~/.grok/auth.json`. Grok is queried only through its own CLI, which manages its own credentials.
-- The app never sends prompts to any model.
-- Credentials are only read, never written or logged.
+What Agenty does itself:
+
+- Your Claude token never leaves your machine, except in the requests Agenty sends to `api.anthropic.com` to read your Claude usage and profile. The profile gives your account email and organization name. It's fetched when Agenty starts or Claude Code renews its token, even when the Settings toggle hides the email.
+- Agenty reads Claude Code's login, the only credential it touches, to make those requests, and never writes or logs it. Agenty never refreshes the token. Claude Code refreshes its own login; if it has expired, open Claude Code once.
+- Agenty never sends prompts to any model.
 - The update check reads `appcast.xml` from GitHub and sends no account data.
+
+What the CLIs it asks do with their own logins:
+
+- Agenty never reads `~/.codex/auth.json`. Codex is queried only through its own CLI, which manages its own credentials, refreshing and saving them as needed. The Codex account email comes from there too.
+- Agenty never reads `~/.grok/auth.json`. Grok is queried only through its own CLI, which manages its own credentials, refreshing and saving them as needed.
+- OpenCode Go is read only by asking the `opencode` CLI (`opencode api get /api/experimental/usage/limits`). Agenty never reads OpenCode's credentials or database. While answering, OpenCode may refresh and save its own login, and starts its background service if it is not running. The OpenCode workspace name comes from the same answer.
 
 ## Keychain access
 
@@ -119,9 +126,12 @@ Build a release zip with `scripts/build-release.sh <version>`; the result is in 
 - Maintainers set up the signing secrets once with `scripts/setup-release-secrets.sh`.
 - Verify a release zip's build provenance with `gh attestation verify <zip> --repo vuxng/agenty`.
 - Each release also carries `appcast.xml`, the feed the app reads from `releases/latest/download/appcast.xml`. It is signed with the Sparkle EdDSA key in the `SPARKLE_ED_PRIVATE_KEY` secret, and the release fails if that key does not match `SUPublicEDKey` in `project.yml`. Keep a copy of the key outside the Keychain. If it is lost, installed copies can no longer be updated: generate a new key, ship a release with the new `SUPublicEDKey`, and users must download that release by hand.
+- A release is accepted only after two checks on the published release. The appcast and the asset list alone do not count.
+  1. Download `Agenty-<version>-arm64.zip` and its `.sha256` from the release page, not from the build output. Check the checksum, the signature and notarization (`codesign --verify --deep --strict -v` and `spctl -a -vv` on the unzipped app), and the build provenance (`gh attestation verify <zip> --repo vuxng/agenty`).
+  2. Install the previous release on a disposable install, never the Agenty you use, and let Sparkle find the new version from the public appcast and install it. Confirm the app now reports the new version. Run this check only under a separate macOS user account, never your own. A copy in a temporary folder is not enough: it still writes Sparkle settings such as `SULastCheckTime` to your real preferences.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-The Claude, Codex and Grok logos in `App/Assets.xcassets` are trademarks of Anthropic, OpenAI and xAI. They are not covered by the MIT license, and Agenty is not affiliated with or endorsed by any of these companies. The SVG paths come from [lobehub/lobe-icons](https://github.com/lobehub/lobe-icons) (MIT).
+The Claude, Codex, Grok and OpenCode logos in `App/Assets.xcassets` are trademarks of Anthropic, OpenAI, xAI and Anomaly respectively. The OpenCode logo is used only to identify the OpenCode service, without implying any endorsement. They are not covered by the MIT license, and Agenty is not affiliated with or endorsed by any of these companies. The Claude, Codex and Grok SVG paths come from [lobehub/lobe-icons](https://github.com/lobehub/lobe-icons) (MIT).

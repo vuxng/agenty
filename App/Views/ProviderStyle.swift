@@ -8,6 +8,7 @@ enum ProviderStyle {
         case .claude: Color(red: 217.0 / 255, green: 120.0 / 255, blue: 87.0 / 255)
         case .codex: Color(red: 107.0 / 255, green: 107.0 / 255, blue: 242.0 / 255)
         case .grok: Color(red: 154.0 / 255, green: 160.0 / 255, blue: 166.0 / 255)
+        case .opencode: Color(red: 79.0 / 255, green: 179.0 / 255, blue: 166.0 / 255)
         }
     }
 
@@ -17,6 +18,7 @@ enum ProviderStyle {
         case .claude: Image(.claudeLogo)
         case .codex: Image(.codexLogo)
         case .grok: Image(.grokLogo)
+        case .opencode: Image(.openCodeLogo)
         }
     }
 
@@ -27,6 +29,7 @@ enum ProviderStyle {
         case .codex: Image(.codexBrandLogo)
         // The monochrome mark stays a template, following the foreground color in dark mode.
         case .grok: Image(.grokLogo)
+        case .opencode: Image(.openCodeBrandLogo)
         }
     }
 }

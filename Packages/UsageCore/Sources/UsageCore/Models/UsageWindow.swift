@@ -4,11 +4,13 @@ public struct UsageWindow: Sendable, Hashable {
     public var kind: WindowKind
     public var usedPercent: Double
     public var resetsAt: Date?
+    public var limited: Bool
 
-    public init(kind: WindowKind, usedPercent: Double, resetsAt: Date?) {
+    public init(kind: WindowKind, usedPercent: Double, resetsAt: Date?, limited: Bool = false) {
         self.kind = kind
         self.usedPercent = usedPercent
         self.resetsAt = resetsAt
+        self.limited = limited
     }
 
     /// `usedPercent` as a 0...1 fraction, clamped.
@@ -21,10 +23,11 @@ public struct UsageWindow: Sendable, Hashable {
         return abs(resetsAt.timeIntervalSince(otherResetsAt)) < 60
     }
 
-    /// Highest `usedPercent`; ties go to the later `resetsAt` (nil counts as earliest).
+    /// Limited windows first, then highest usage; ties go to the later reset (nil is earliest).
     public static func mostConstrained(in windows: [UsageWindow]) -> UsageWindow? {
         windows.reduce(nil) { best, w in
             guard let best else { return w }
+            if w.limited != best.limited { return w.limited ? w : best }
             if w.usedPercent != best.usedPercent { return w.usedPercent > best.usedPercent ? w : best }
             return (w.resetsAt ?? .distantPast) > (best.resetsAt ?? .distantPast) ? w : best
         }

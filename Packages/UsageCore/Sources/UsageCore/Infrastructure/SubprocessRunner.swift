@@ -26,6 +26,7 @@ public struct SubprocessRunner: ProcessRunner {
         executable: URL,
         arguments: [String],
         environment: [String: String],
+        workingDirectory: URL?,
         requireSuccessfulExit: Bool,
         body: @Sendable (any LineChannel) async throws -> R
     ) async throws -> R {
@@ -38,6 +39,7 @@ public struct SubprocessRunner: ProcessRunner {
             .path(FilePath(executable.path)),
             arguments: Arguments(arguments),
             environment: .inherit.updating(added),
+            workingDirectory: workingDirectory.map { FilePath($0.path) },
             platformOptions: platformOptions,
             input: .inputWriter,
             output: .sequence,

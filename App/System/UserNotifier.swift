@@ -13,7 +13,12 @@ final class UserNotifier: NSObject, UsageNotifying, UNUserNotificationCenterDele
             switch event {
             case .crossed(let provider, let kind, let threshold):
                 let window = String(localized: Formatting.title(kind))
-                content.title = String(localized: "\(provider.displayName) · \(window) at \(threshold)%")
+                if snapshot.windows.first(where: { $0.kind == kind })?.limited == true {
+                    let status = String(localized: "Limit reached")
+                    content.title = String(localized: "\(provider.displayName) · \(window) · \(status)")
+                } else {
+                    content.title = String(localized: "\(provider.displayName) · \(window) at \(threshold)%")
+                }
                 content.body = Self.resetBody(kind: kind, snapshot: snapshot)
                 identifier = "\(provider.rawValue)|\(kind.storageKey)|\(threshold)"
             case .reset(let provider, let kind):

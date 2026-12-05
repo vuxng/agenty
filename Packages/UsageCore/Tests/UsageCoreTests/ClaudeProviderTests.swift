@@ -137,10 +137,11 @@ import Testing
     static let usagePath = "/api/oauth/usage"
     static let profilePath = "/api/oauth/profile"
 
-    func routedHTTP(profileStatus: Int = 200) throws -> FakeHTTPClient {
+    func routedHTTP(profileBody: Data? = nil, profileStatus: Int = 200,
+                    usageFixture: String = "claude-oauth-usage") throws -> FakeHTTPClient {
         FakeHTTPClient(routes: [
-            Self.usagePath: (200, try fixture("claude-oauth-usage")),
-            Self.profilePath: (profileStatus, profileStatus == 200 ? try fixture("claude-oauth-profile") : Data()),
+            Self.usagePath: (200, try fixture(usageFixture)),
+            Self.profilePath: (profileStatus, try profileBody ?? fixture("claude-oauth-profile")),
         ])
     }
 
@@ -148,17 +149,43 @@ import Testing
         let http = try routedHTTP()
         let s = try await provider([StaticCredentialSource(fresh)], http).fetch()
         #expect(s.accountEmail == "user@example.com")
+        #expect(s.organizationName == nil)
         let profile = try #require(http.requests(path: Self.profilePath).first)
         #expect(profile.url?.absoluteString == "https://api.anthropic.com/api/oauth/profile")
         #expect(profile.value(forHTTPHeaderField: "Authorization") == "Bearer fresh")
     }
 
+    @Test func teamUsageHasOnlyTheWeeklyWindow() async throws {
+        let http = try routedHTTP(profileBody: fixture("claude-oauth-profile-team"),
+                                  usageFixture: "claude-oauth-usage-team")
+        let s = try await provider([StaticCredentialSource(fresh)], http).fetch()
+        #expect(s.organizationName == "Example Team")
+        #expect(s.windows == [UsageWindow(kind: .weekly, usedPercent: 42,
+                                          resetsAt: Date(timeIntervalSince1970: 1_793_822_400))])
+    }
+
+    @Test(arguments: [
+        (#"{"organization_type":"claude_enterprise","name":"Example Enterprise"}"#, "Example Enterprise"),
+        (#"{"organization_type":"claude_future","name":"Example Org"}"#, nil),
+        (#"{"organization_type":"claude_free","name":"Example Org"}"#, nil),
+        (#"{"organization_type":"claude_pro","name":"Example Org"}"#, nil),
+        (#"{"name":"Example Org"}"#, nil),
+        (#"{"organization_type":"claude_team","name":""}"#, nil),
+        (#"{"organization_type":"claude_team"}"#, nil),
+    ])
+    func onlyKeepsNonEmptyNamesForSupportedOrganizations(organization: String, expected: String?) async throws {
+        let body = Data(#"{"organization":\#(organization)}"#.utf8)
+        let s = try await provider([StaticCredentialSource(fresh)], routedHTTP(profileBody: body)).fetch()
+        #expect(s.organizationName == expected)
+    }
+
     @Test func profileIsFetchedOncePerToken() async throws {
-        let http = try routedHTTP()
+        let http = try routedHTTP(profileBody: fixture("claude-oauth-profile-team"))
         let p = provider([StaticCredentialSource(fresh)], http)
         _ = try await p.fetch()
         let second = try await p.fetch()
-        #expect(second.accountEmail == "user@example.com")
+        #expect(second.accountEmail == "member@example.com")
+        #expect(second.organizationName == "Example Team")
         #expect(http.requests(path: Self.usagePath).count == 2)
         #expect(http.requests(path: Self.profilePath).count == 1)
     }
@@ -175,10 +202,11 @@ import Testing
     }
 
     @Test func failedProfileKeepsUsageAndRetriesNextFetch() async throws {
-        let http = try routedHTTP(profileStatus: 500)
+        let http = try routedHTTP(profileBody: fixture("claude-oauth-profile-team"), profileStatus: 500)
         let p = provider([StaticCredentialSource(fresh)], http)
         let s = try await p.fetch()
         #expect(s.accountEmail == nil)
+        #expect(s.organizationName == nil)
         #expect(s.windows.count == 2)
         _ = try await p.fetch()
         #expect(http.requests(path: Self.profilePath).count == 2)

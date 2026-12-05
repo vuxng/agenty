@@ -18,16 +18,19 @@ public struct UsageSnapshot: Sendable, Hashable {
     public var windows: [UsageWindow]
     public var credits: Credits?
     public var fetchedAt: Date
-    /// Email of the signed-in account; nil when the provider didn't say.
+    /// Account email, or workspace name for OpenCode Go; nil when unavailable.
     public var accountEmail: String?
+    /// Organization of the signed-in account; nil for personal accounts or when unknown.
+    public var organizationName: String?
 
     public init(provider: ProviderID, plan: String?, windows: [UsageWindow], credits: Credits?, fetchedAt: Date,
-                accountEmail: String? = nil) {
+                accountEmail: String? = nil, organizationName: String? = nil) {
         self.provider = provider
         self.plan = plan
         self.windows = windows
         self.credits = credits
         self.fetchedAt = fetchedAt
         self.accountEmail = accountEmail
+        self.organizationName = organizationName
     }
 }

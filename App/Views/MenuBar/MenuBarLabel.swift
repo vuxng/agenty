@@ -62,7 +62,8 @@ struct MenuBarPreviewGrid: View {
         func ok(_ p: Double) -> [ProviderID: Result<UsageSnapshot, UsageError>] {
             [.claude: .success(.preview(.claude, percent: p)),
              .codex: .success(.preview(.codex, percent: 30)),
-             .grok: .success(.preview(.grok, percent: 7, plan: "SuperGrok Plus"))]
+             .grok: .success(.preview(.grok, percent: 7, plan: "SuperGrok Plus")),
+             .opencode: .success(.openCodePreview)]
         }
         var error = ok(40)
         error[.codex] = .failure(.notLoggedIn)

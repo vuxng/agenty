@@ -44,6 +44,20 @@ import Testing
         #expect(store.states[.grok] == nil)
     }
 
+    @Test func limitedWindowIsCriticalAndWinsAcrossProviders() async {
+        var go = snap(.opencode, 95)
+        let limited = UsageWindow(kind: .session5h, usedPercent: 82, resetsAt: nil, limited: true)
+        go.windows.append(limited)
+        let store = makeStore([
+            StubProvider(id: .claude, results: [.success(snap(.claude, 100))]),
+            StubProvider(id: .opencode, results: [.success(go)]),
+        ])
+        await store.refreshAll()
+        #expect(store.overall?.provider == .opencode)
+        #expect(store.overall?.window == limited)
+        #expect(store.overall?.level == .critical)
+    }
+
     @Test func failureIsolatedPerProvider() async {
         let store = makeStore([
             StubProvider(id: .claude, results: [.failure(.network(retryAfter: nil))]),

@@ -1,0 +1,12 @@
+{
+  "location": {"directory": "/x"},
+  "data": {
+    "workspace": {"id": "wrk_x", "name": "Example", "usageURL": "https://opencode.ai/workspace/x/go"},
+    "go": {
+      "rolling": {"percent": 0, "limited": false, "resetsAt": 1796444244409},
+      "weekly": {"percent": 0, "limited": false, "resetsAt": 1796601600000},
+      "monthly": {"percent": 0, "limited": false, "resetsAt": 1798944050000}
+    },
+    "budgets": []
+  }
+}

@@ -70,9 +70,15 @@ private let loadedResults: [ProviderID: Result<UsageSnapshot, UsageError>] = [
                                      credits: Credits(balance: 61862.97, unlimited: false),
                                      email: "a.very.long.address.for.truncation@example.com")),
     .grok: .success(previewSnapshot(.grok, plan: "SuperGrok Plus", windows: [win(.weekly, 7, hours: 120)])),
+    .opencode: .success(.openCodePreview),
 ]
 
 #Preview("Loaded") { PreviewHost { await previewStore(loadedResults) } }
+
+#Preview("Claude Team") {
+    PreviewHost { await previewStore([.claude: .success(.teamPreview)]) }
+        .environment(\.previewShowsAccountEmail, true)
+}
 
 #Preview("Loading") {
     PreviewHost {
@@ -92,6 +98,7 @@ private let loadedResults: [ProviderID: Result<UsageSnapshot, UsageError>] = [
             .claude: .failure(.notLoggedIn),
             .codex: .failure(.cliNotFound),
             .grok: .failure(.notLoggedIn),
+            .opencode: .failure(.notLoggedIn),
         ])
     }
 }

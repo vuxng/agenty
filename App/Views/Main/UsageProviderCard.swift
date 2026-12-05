@@ -7,6 +7,7 @@ struct UsageProviderCard: View {
     let onRetryKeychain: @MainActor () -> Void
 
     @AppStorage(SettingsKey.showAccountEmail) private var showAccountEmail = false
+    @Environment(\.previewShowsAccountEmail) private var previewShowsAccountEmail
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -56,29 +57,30 @@ struct UsageProviderCard: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ProviderStyle.brandLogo(summary.provider)
-                .resizable().scaledToFit()
-                .frame(width: 20, height: 20)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+        let logoSize: CGFloat = 20
+        let titleSpacing: CGFloat = 8
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: titleSpacing) {
+                ProviderStyle.brandLogo(summary.provider)
+                    .resizable().scaledToFit()
+                    .frame(width: logoSize, height: logoSize)
+                    .accessibilityHidden(true)
                 Text(summary.provider.displayName).font(.title3.weight(.semibold))
-                if showAccountEmail, let email = summary.state.snapshot?.accountEmail {
-                    Text(email)
-                        .font(.caption).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 8)
+                if case .loading = summary.state, summary.displayError != nil {
+                    ProgressView().controlSize(.mini)
+                }
+                if let plan = summary.state.snapshot?.displayPlan {
+                    Text(plan)
+                        .font(.caption.weight(.medium))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.fill.secondary, in: .capsule)
                 }
             }
-            Spacer(minLength: 8)
-            if case .loading = summary.state, summary.displayError != nil {
-                ProgressView().controlSize(.mini)
-            }
-            if let plan = summary.state.snapshot?.displayPlan {
-                Text(plan)
-                    .font(.caption.weight(.medium))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.fill.secondary, in: .capsule)
+            if let caption = AccountCaption(summary.state.snapshot,
+                                            showEmail: previewShowsAccountEmail ?? showAccountEmail) {
+                caption.padding(.leading, logoSize + titleSpacing)
             }
         }
     }
@@ -96,8 +98,8 @@ struct UsageProviderCard: View {
                     if index > 0 { Divider() }
                     UsageDetailRow(
                         window: window,
-                        level: UsageLevel.of(window.usedPercent, thresholds: store.configuration.thresholds),
-                        showsReset: previous.map { !window.sharesReset(with: $0) } ?? true
+                        level: UsageLevel.of(window, thresholds: store.configuration.thresholds),
+                        showsReset: snapshot.provider == .opencode || (previous.map { !window.sharesReset(with: $0) } ?? true)
                     )
                 }
             }
@@ -137,7 +139,8 @@ struct UsageProviderCard: View {
     private func errorSymbol(_ error: UsageError) -> String {
         switch error {
         case .notLoggedIn, .tokenExpired: "person.crop.circle.badge.exclamationmark"
-        case .cliNotFound: "terminal"
+        case .cliNotFound, .cliTooOld, .cliNoAnswer: "terminal"
+        case .noPlan: "gauge.with.dots.needle.0percent"
         case .keychainDenied: "lock"
         case .unexpectedFormat: "questionmark.diamond"
         case .network: "wifi.slash"
@@ -152,15 +155,21 @@ private struct UsageHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                UsageLevelIcon(level: level)
-                Text(Formatting.title(window.kind)).font(.headline).foregroundStyle(.secondary)
+            let title = Text(Formatting.title(window.kind)).font(.headline).foregroundStyle(.secondary)
+            if window.limited {
+                LimitedMeterLabel(title: title)
+            } else {
+                HStack(spacing: 8) {
+                    UsageLevelIcon(level: level)
+                    title
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: String(Int(window.usedPercent.rounded())))
                     .font(.system(size: 112, weight: .thin, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: "%").font(.largeTitle.weight(.thin)).fontDesign(.rounded)
             }
             .foregroundStyle(level.color ?? .primary)
@@ -181,15 +190,23 @@ private struct UsageDetailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                UsageLevelIcon(level: level)
-                Text(Formatting.title(window.kind)).font(.body)
+                let title = Text(Formatting.title(window.kind)).font(.body)
+                if window.limited {
+                    LimitedMeterLabel(title: title)
+                } else {
+                    UsageLevelIcon(level: level)
+                    title
+                }
                 Spacer(minLength: 8)
-                if showsReset, let resetsAt = window.resetsAt {
+                if !window.limited, showsReset, let resetsAt = window.resetsAt {
                     UsageResetText(resetsAt: resetsAt)
                 }
                 Text("\(Int(window.usedPercent.rounded()))%")
                     .font(.body.weight(.semibold)).monospacedDigit()
                     .frame(width: 44, alignment: .trailing)
+            }
+            if window.limited, showsReset, let resetsAt = window.resetsAt {
+                UsageResetText(resetsAt: resetsAt)
             }
             GeometryReader { geometry in
                 Capsule().fill(.quaternary)
@@ -272,6 +289,7 @@ private struct UsageCardPreview: View {
     var emptyWindows = false
     var credits: Credits? = Credits(balance: 61862.97, unlimited: false)
     var thresholds = Thresholds()
+    var snapshotOverride: UsageSnapshot? = nil
 
     @State private var store: UsageStore?
 
@@ -288,7 +306,7 @@ private struct UsageCardPreview: View {
         .background { AmbientField(page: .usage, selected: provider) }
         .task {
             let reset = Date().addingTimeInterval(86_400)
-            let snapshot = percent.map { percent in
+            let snapshot = snapshotOverride ?? percent.map { percent in
                 UsageSnapshot(
                     provider: provider, plan: "pro",
                     windows: emptyWindows ? [] : [
@@ -317,6 +335,10 @@ private struct UsageCardPreview: View {
 }
 
 #Preview("Normal") { UsageCardPreview() }
+#Preview("Claude Team") {
+    UsageCardPreview(snapshotOverride: .teamPreview)
+        .environment(\.previewShowsAccountEmail, true)
+}
 #Preview("Warning") { UsageCardPreview(percent: 84) }
 #Preview("Critical") { UsageCardPreview(percent: 97) }
 #Preview("Custom warning threshold") {

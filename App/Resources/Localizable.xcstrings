@@ -63,6 +63,16 @@
         }
       }
     },
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
     "%@ · %@ at %lld%%" : {
       "localizations" : {
         "en" : {
@@ -603,12 +613,32 @@
         }
       }
     },
+    "Limit reached" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chạm giới hạn"
+          }
+        }
+      }
+    },
     "Menu bar shows" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thanh menu hiển thị"
+          }
+        }
+      }
+    },
+    "Monthly" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hằng tháng"
           }
         }
       }
@@ -645,6 +675,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không có mô tả"
+          }
+        }
+      }
+    },
+    "No Go plan in this OpenCode workspace — sign in again and pick the workspace with Go" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không gian làm việc OpenCode này không có gói Go — đăng nhập lại và chọn không gian làm việc có gói Go"
           }
         }
       }
@@ -695,6 +735,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa đăng nhập — chạy `grok login`"
+          }
+        }
+      }
+    },
+    "Not signed in — run `opencode auth login opencode --method device`" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa đăng nhập — chạy `opencode auth login opencode --method device`"
           }
         }
       }
@@ -761,6 +811,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở Cài đặt hệ thống"
+          }
+        }
+      }
+    },
+    "OpenCode didn't answer — try `opencode service restart`" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCode không phản hồi — thử chạy `opencode service restart`"
+          }
+        }
+      }
+    },
+    "OpenCode is too old — update it to 2.2 or later" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCode quá cũ — cập nhật lên bản 2.2 trở lên"
           }
         }
       }
