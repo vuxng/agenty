@@ -18,7 +18,7 @@ public struct UsageSnapshot: Sendable, Hashable {
     public var windows: [UsageWindow]
     public var credits: Credits?
     public var fetchedAt: Date
-    /// Email of the signed-in account; nil when the provider didn't say.
+    /// Account email, or workspace name for OpenCode Go; nil when unavailable.
     public var accountEmail: String?
     /// Organization of the signed-in account; nil for personal accounts or when unknown.
     public var organizationName: String?

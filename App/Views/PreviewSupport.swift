@@ -43,6 +43,19 @@ extension UsageSnapshot {
             fetchedAt: Date()
         )
     }
+
+    static var openCodePreview: UsageSnapshot {
+        let now = Date()
+        return UsageSnapshot(
+            provider: .opencode, plan: "Go",
+            windows: [
+                UsageWindow(kind: .session5h, usedPercent: 24, resetsAt: now.addingTimeInterval(2 * 3600)),
+                UsageWindow(kind: .weekly, usedPercent: 38, resetsAt: now.addingTimeInterval(3 * 86_400)),
+                UsageWindow(kind: .monthly, usedPercent: 30, resetsAt: now.addingTimeInterval(18 * 86_400)),
+            ],
+            credits: nil, fetchedAt: now, accountEmail: "Example workspace"
+        )
+    }
 }
 
 struct PreviewAgentSource: AgentSource {

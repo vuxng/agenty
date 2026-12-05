@@ -98,8 +98,8 @@ struct UsageProviderCard: View {
                     if index > 0 { Divider() }
                     UsageDetailRow(
                         window: window,
-                        level: UsageLevel.of(window.usedPercent, thresholds: store.configuration.thresholds),
-                        showsReset: previous.map { !window.sharesReset(with: $0) } ?? true
+                        level: UsageLevel.of(window, thresholds: store.configuration.thresholds),
+                        showsReset: snapshot.provider == .opencode || (previous.map { !window.sharesReset(with: $0) } ?? true)
                     )
                 }
             }
@@ -139,7 +139,8 @@ struct UsageProviderCard: View {
     private func errorSymbol(_ error: UsageError) -> String {
         switch error {
         case .notLoggedIn, .tokenExpired: "person.crop.circle.badge.exclamationmark"
-        case .cliNotFound: "terminal"
+        case .cliNotFound, .cliTooOld, .cliNoAnswer: "terminal"
+        case .noPlan: "gauge.with.dots.needle.0percent"
         case .keychainDenied: "lock"
         case .unexpectedFormat: "questionmark.diamond"
         case .network: "wifi.slash"
@@ -154,15 +155,21 @@ private struct UsageHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                UsageLevelIcon(level: level)
-                Text(Formatting.title(window.kind)).font(.headline).foregroundStyle(.secondary)
+            let title = Text(Formatting.title(window.kind)).font(.headline).foregroundStyle(.secondary)
+            if window.limited {
+                LimitedMeterLabel(title: title)
+            } else {
+                HStack(spacing: 8) {
+                    UsageLevelIcon(level: level)
+                    title
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: String(Int(window.usedPercent.rounded())))
                     .font(.system(size: 112, weight: .thin, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: "%").font(.largeTitle.weight(.thin)).fontDesign(.rounded)
             }
             .foregroundStyle(level.color ?? .primary)
@@ -183,15 +190,23 @@ private struct UsageDetailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                UsageLevelIcon(level: level)
-                Text(Formatting.title(window.kind)).font(.body)
+                let title = Text(Formatting.title(window.kind)).font(.body)
+                if window.limited {
+                    LimitedMeterLabel(title: title)
+                } else {
+                    UsageLevelIcon(level: level)
+                    title
+                }
                 Spacer(minLength: 8)
-                if showsReset, let resetsAt = window.resetsAt {
+                if !window.limited, showsReset, let resetsAt = window.resetsAt {
                     UsageResetText(resetsAt: resetsAt)
                 }
                 Text("\(Int(window.usedPercent.rounded()))%")
                     .font(.body.weight(.semibold)).monospacedDigit()
                     .frame(width: 44, alignment: .trailing)
+            }
+            if window.limited, showsReset, let resetsAt = window.resetsAt {
+                UsageResetText(resetsAt: resetsAt)
             }
             GeometryReader { geometry in
                 Capsule().fill(.quaternary)

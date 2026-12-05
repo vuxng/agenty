@@ -26,7 +26,7 @@ struct MainWindow: View {
         }
         .frame(minWidth: 860, minHeight: 580)
         .toolbar(removing: .title)
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .toolbarBackgroundVisibility(page == .usage ? .automatic : .hidden, for: .windowToolbar)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 4) {

@@ -16,6 +16,9 @@ struct ProvidersPane: View {
             if providers.contains(.grok) {
                 ProviderPathSection(provider: .grok, locator: locator)
             }
+            if providers.contains(.opencode) {
+                ProviderPathSection(provider: .opencode, locator: locator)
+            }
         }
         .settingsPaneLayout()
     }

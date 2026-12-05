@@ -10,20 +10,24 @@ final class ScriptedChannel: LineChannel, @unchecked Sendable {
         var sent: [JSONValue] = []
         var inputFinished = false
         var hangsWhenEmpty = false
+        var didEndHangingRead = false
         var sendError: (any Error)?
     }
 
     private let state: Mutex<State>
     private let responder: @Sendable (JSONValue) -> [String]
+    private let onHangingRead: (@Sendable () -> Void)?
 
     init(responder: @escaping @Sendable (JSONValue) -> [String]) {
         self.state = Mutex(State(queue: []))
         self.responder = responder
+        self.onHangingRead = nil
     }
 
-    init(lines: [String]) {
+    init(lines: [String], onHangingRead: (@Sendable () -> Void)? = nil) {
         self.state = Mutex(State(queue: lines))
         self.responder = { _ in [] }
+        self.onHangingRead = onHangingRead
     }
 
     var hangsWhenEmpty: Bool {
@@ -39,6 +43,7 @@ final class ScriptedChannel: LineChannel, @unchecked Sendable {
 
     var sent: [JSONValue] { state.withLock { $0.sent } }
     var inputFinished: Bool { state.withLock { $0.inputFinished } }
+    var didEndHangingRead: Bool { state.withLock { $0.didEndHangingRead } }
 
     func send(_ line: String) async throws {
         if let error = sendError { throw error }
@@ -57,6 +62,8 @@ final class ScriptedChannel: LineChannel, @unchecked Sendable {
         }
         if let line = next.line { return line }
         if next.hang {
+            defer { state.withLock { $0.didEndHangingRead = true } }
+            onHangingRead?()
             try await Task.sleep(for: .seconds(3600))
         }
         return nil
@@ -73,19 +80,25 @@ final class FakeProcessRunner: ProcessRunner, @unchecked Sendable {
         var executable: URL?
         var arguments: [String] = []
         var environment: [String: String] = [:]
+        var workingDirectory: URL?
         var runCount = 0
         var launchError: (any Error)?
         var exitCode: Int32 = 0
     }
 
     private let channel: ScriptedChannel
+    private let responses: [[String]: (ScriptedChannel, Int32)]
     private let record = Mutex(Record())
 
-    init(channel: ScriptedChannel) { self.channel = channel }
+    init(channel: ScriptedChannel, responses: [[String]: (ScriptedChannel, Int32)] = [:]) {
+        self.channel = channel
+        self.responses = responses
+    }
 
     var executable: URL? { record.withLock { $0.executable } }
     var arguments: [String] { record.withLock { $0.arguments } }
     var environment: [String: String] { record.withLock { $0.environment } }
+    var workingDirectory: URL? { record.withLock { $0.workingDirectory } }
     /// When set, `run` throws this error before calling the body (a spawn failure).
     var launchError: (any Error)? {
         get { record.withLock { $0.launchError } }
@@ -102,11 +115,21 @@ final class FakeProcessRunner: ProcessRunner, @unchecked Sendable {
         executable: URL,
         arguments: [String],
         environment: [String: String],
+        workingDirectory: URL?,
         requireSuccessfulExit: Bool,
         body: @Sendable (any LineChannel) async throws -> R
     ) async throws -> R {
-        let result = try await run(executable: executable, arguments: arguments, environment: environment, body: body)
-        if requireSuccessfulExit && exitCode != 0 { throw ProcessRunnerError.unsuccessfulExit(code: exitCode) }
+        record.withLock {
+            $0.executable = executable
+            $0.arguments = arguments
+            $0.environment = environment
+            $0.workingDirectory = workingDirectory
+            $0.runCount += 1
+        }
+        if let error = launchError { throw error }
+        let (channel, code) = responses[arguments] ?? (channel, exitCode)
+        let result = try await body(channel)
+        if requireSuccessfulExit && code != 0 { throw ProcessRunnerError.unsuccessfulExit(code: code) }
         return result
     }
 
@@ -116,13 +139,7 @@ final class FakeProcessRunner: ProcessRunner, @unchecked Sendable {
         environment: [String: String],
         body: @Sendable (any LineChannel) async throws -> R
     ) async throws -> R {
-        record.withLock {
-            $0.executable = executable
-            $0.arguments = arguments
-            $0.environment = environment
-            $0.runCount += 1
-        }
-        if let error = launchError { throw error }
-        return try await body(channel)
+        try await run(executable: executable, arguments: arguments, environment: environment,
+                      workingDirectory: nil, requireSuccessfulExit: false, body: body)
     }
 }

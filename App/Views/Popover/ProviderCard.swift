@@ -76,8 +76,8 @@ struct ProviderCard: View {
                 ForEach(Array(snapshot.windows.enumerated()), id: \.offset) { index, window in
                     WindowRow(
                         window: window,
-                        level: UsageLevel.of(window.usedPercent, thresholds: store.configuration.thresholds),
-                        showsReset: index == 0 || !window.sharesReset(with: snapshot.windows[index - 1])
+                        level: UsageLevel.of(window, thresholds: store.configuration.thresholds),
+                        showsReset: snapshot.provider == .opencode || index == 0 || !window.sharesReset(with: snapshot.windows[index - 1])
                     )
                 }
             }

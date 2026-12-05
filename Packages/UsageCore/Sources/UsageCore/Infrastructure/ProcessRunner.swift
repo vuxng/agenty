@@ -22,9 +22,23 @@ public protocol ProcessRunner: Sendable {
         executable: URL,
         arguments: [String],
         environment: [String: String],
+        workingDirectory: URL?,
         requireSuccessfulExit: Bool,
         body: @Sendable (any LineChannel) async throws -> R
     ) async throws -> R
+}
+
+public extension ProcessRunner {
+    func run<R: Sendable>(
+        executable: URL,
+        arguments: [String],
+        environment: [String: String],
+        requireSuccessfulExit: Bool,
+        body: @Sendable (any LineChannel) async throws -> R
+    ) async throws -> R {
+        try await run(executable: executable, arguments: arguments, environment: environment,
+                      workingDirectory: nil, requireSuccessfulExit: requireSuccessfulExit, body: body)
+    }
 }
 
 public enum ProcessRunnerError: Error, Sendable, Equatable {

@@ -76,13 +76,19 @@ final class AppModel {
             pathOverride: { UserDefaults.standard.string(forKey: SettingsKey.providerPath(.grok)) },
             runner: runner
         )
+        let opencode = OpenCodeProvider(
+            locator: locator,
+            pathOverride: { UserDefaults.standard.string(forKey: SettingsKey.providerPath(.opencode)) },
+            runner: runner,
+            home: home
+        )
 
         AppDefaults.register(in: .standard)
         UNUserNotificationCenter.current().delegate = notifier
         self.locator = locator
         self.keychainGate = gate
         self.store = UsageStore(
-            providers: [claude, codex, grok],
+            providers: [claude, codex, grok, opencode],
             configuration: AppDefaults.configuration(from: .standard),
             notifier: notifier
         )

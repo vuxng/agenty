@@ -3,11 +3,11 @@ import Testing
 @testable import UsageCore
 
 @Suite struct ModelsTests {
-    @Test func grokIsUsageOnly() {
+    @Test func usageOnlyProviders() {
         #expect(ProviderID.grok.displayName == "Grok")
-        #expect(ProviderID.allCases == [.claude, .codex, .grok])
+        #expect(ProviderID.opencode.displayName == "OpenCode Go")
+        #expect(ProviderID.allCases == [.claude, .codex, .grok, .opencode])
         #expect(ProviderID.configurable == [.claude, .codex])
-        #expect(!ProviderID.configurable.contains(.grok))
     }
 
     @Test(arguments: ["max", "SuperGrok Plus", nil] as [String?])
@@ -19,6 +19,7 @@ import Testing
     @Test func windowKindStorageKeys() {
         #expect(WindowKind.session5h.storageKey == "session5h")
         #expect(WindowKind.weekly.storageKey == "weekly")
+        #expect(WindowKind.monthly.storageKey == "monthly")
         #expect(WindowKind.weeklyModel("Opus").storageKey == "weeklyModel:Opus")
         #expect(WindowKind.billingPeriod.storageKey == "billingPeriod")
         #expect(WindowKind.other(minutes: 1440).storageKey == "other:1440")
@@ -39,6 +40,15 @@ import Testing
         #expect(UsageWindow(kind: .weekly, usedPercent: 130, resetsAt: nil).fraction == 1.0)
         #expect(UsageWindow(kind: .weekly, usedPercent: -5, resetsAt: nil).fraction == 0.0)
         #expect(UsageWindow(kind: .weekly, usedPercent: 45, resetsAt: nil).fraction == 0.45)
+    }
+
+    @Test func limitedWinsWithoutChangingThePercent() {
+        let limited = UsageWindow(kind: .session5h, usedPercent: 82, resetsAt: nil, limited: true)
+        let high = UsageWindow(kind: .weekly, usedPercent: 95, resetsAt: nil)
+        #expect(UsageWindow.mostConstrained(in: [high, limited]) == limited)
+        #expect(UsageWindow.mostConstrained(in: [limited, high]) == limited)
+        #expect(limited.fraction == 0.82)
+        #expect(UsageLevel.of(limited, thresholds: Thresholds()) == .critical)
     }
 
     @Test func sharesResetIgnoresSubMinuteDifferences() throws {

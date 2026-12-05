@@ -52,6 +52,12 @@ struct CLILocatorTests {
         #expect(url?.path == "/Users/test/.grok/bin/grok")
     }
 
+    @Test func opencodeBinDirectoryIsSearched() async {
+        let l = locator(["/Users/test/.opencode/bin/opencode"], shell: FakeShell(result: nil))
+        let url = await l.locate("opencode", override: nil)
+        #expect(url?.path == "/Users/test/.opencode/bin/opencode")
+    }
+
     @Test func loginShellUsedLastAndCached() async {
         let shell = FakeShell(result: "/custom/codex")
         let l = locator(shell: shell)
