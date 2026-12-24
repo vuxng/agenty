@@ -1,10 +1,7 @@
+#if os(macOS)
 import Foundation
 import Security
 import Synchronization
-
-public protocol CredentialSource: Sendable {
-    func load() async throws -> ClaudeCredential?
-}
 
 public enum CredentialSourceError: Error, Equatable {
     case accessDenied(OSStatus)
@@ -132,3 +129,4 @@ public struct FileCredentialSource: CredentialSource {
         return credential
     }
 }
+#endif

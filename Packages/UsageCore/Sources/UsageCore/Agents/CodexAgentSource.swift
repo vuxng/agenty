@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public struct CodexAgentSource: AgentSource {
@@ -143,3 +144,4 @@ public struct CodexAgentSource: AgentSource {
         return message
     }
 }
+#endif

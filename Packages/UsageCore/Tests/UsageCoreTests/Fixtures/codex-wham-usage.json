@@ -1,0 +1,21 @@
+{
+  "plan_type": "plus",
+  "email": "dev@example.com",
+  "rate_limit": {
+    "primary_window": {
+      "used_percent": 28,
+      "limit_window_seconds": 18000,
+      "reset_after_seconds": 14520
+    },
+    "secondary_window": {
+      "used_percent": 83,
+      "limit_window_seconds": 604800,
+      "reset_at": 1793905251
+    }
+  },
+  "credits": {
+    "has_credits": true,
+    "unlimited": false,
+    "balance": "12.50"
+  }
+}

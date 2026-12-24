@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public struct MarkdownAgentSource: AgentSource {
@@ -42,3 +43,4 @@ public struct MarkdownAgentSource: AgentSource {
         return AgentListing(folderExists: files != nil, agents: agents, usesClaudeAgents: usesClaudeAgents)
     }
 }
+#endif

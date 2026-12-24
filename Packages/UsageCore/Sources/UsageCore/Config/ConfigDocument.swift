@@ -1,3 +1,4 @@
+#if os(macOS)
 import Observation
 
 public enum ConfigMode: Sendable { case controls, file }
@@ -240,3 +241,4 @@ public final class ConfigDocument {
         }
     }
 }
+#endif

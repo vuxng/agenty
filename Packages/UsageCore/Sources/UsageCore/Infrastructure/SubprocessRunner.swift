@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import Subprocess
 import Synchronization
@@ -110,3 +111,4 @@ private final class Channel<Lines: AsyncIteratorProtocol>: LineChannel, @uncheck
         try await writer.finish()
     }
 }
+#endif
