@@ -49,6 +49,7 @@ xcodebuild -project Agenty.xcodeproj -scheme AgentyiOS -configuration Debug \
 - `xcodebuild` cannot resolve packages inside the Codex sandbox, so `App/` code compiles only outside it.
 - `xcodebuild` also rewrites `Packages/UsageCore/Package.resolved`: it adds an unrelated Sparkle pin, or changes only the `originHash` line. When the diff is only that, `git checkout -- Packages/UsageCore/Package.resolved` restores the file. Its real pins are swift-subprocess, swift-system and Yams.
 - `App/Info.plist` is generated from `project.yml` and tracked. CI runs `xcodegen generate` and fails when `App/Info.plist` then differs.
+- Xcode Cloud runs `ci_scripts/ci_post_clone.sh` to install XcodeGen and generate `Agenty.xcodeproj`. The project stays gitignored.
 
 ## Scripts
 
