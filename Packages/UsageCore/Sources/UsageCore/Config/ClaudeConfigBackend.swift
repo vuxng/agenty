@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public struct ClaudeConfigBackend: ConfigBackend {
@@ -169,3 +170,4 @@ public struct ClaudeConfigBackend: ConfigBackend {
         let enabled: Bool
     }
 }
+#endif

@@ -1,9 +1,9 @@
 import Foundation
 
-enum OpenCodeLimitsMapper {
+public enum OpenCodeLimitsMapper {
     private static let invalid = UsageError.unexpectedFormat("invalid OpenCode Go usage response")
 
-    static func snapshot(from output: Data, fetchedAt: Date) throws(UsageError) -> UsageSnapshot {
+    public static func snapshot(from output: Data, fetchedAt: Date) throws(UsageError) -> UsageSnapshot {
         guard let data = (try? JSONDecoder().decode(JSONValue.self, from: output))?["data"] else {
             throw invalid
         }

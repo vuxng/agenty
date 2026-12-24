@@ -14,5 +14,5 @@ build/
 # Claude Code worktrees
 .claude/worktrees/
 
-# XcodeGen output
+# XcodeGen output. Xcode Cloud regenerates this in ci_scripts/ci_post_clone.sh.
 Agenty.xcodeproj/

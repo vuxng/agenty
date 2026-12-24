@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public protocol ExecutableProbe: Sendable {
@@ -101,3 +102,4 @@ public actor CLILocator {
         return shellPath.map { URL(filePath: $0) }
     }
 }
+#endif

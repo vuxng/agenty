@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public typealias InstructionsError = TextFileError
@@ -34,3 +35,4 @@ public struct InstructionsFile: Sendable {
         return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
+#endif

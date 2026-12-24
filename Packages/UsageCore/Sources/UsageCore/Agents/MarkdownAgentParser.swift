@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import Yams
 
@@ -94,3 +95,4 @@ public enum MarkdownAgentParser {
         String(value.reversed().drop(while: { $0.isWhitespace }).reversed())
     }
 }
+#endif

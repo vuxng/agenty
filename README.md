@@ -93,6 +93,29 @@ shasum -a 256 -c Agenty-<version>-arm64.zip.sha256
 
 From 0.2.0 on, Agenty checks for a new version once a day and asks before installing it. You can turn the daily check off, or check now, in Settings › General. If you are on 0.1.x, download the latest release by hand once; later versions arrive by themselves.
 
+## iPhone
+
+The same repository builds **Agenty for iPhone**: Usage, Widgets, and Settings, with on-device sign-in for Claude, Codex, Grok, and OpenCode Go. Sessions stay in the iPhone Keychain and `WKWebsiteDataStore`. There is no relay server.
+
+```sh
+xcodegen generate && open Agenty.xcodeproj
+```
+
+In Xcode, pick the **AgentyiOS** scheme, select your team under Signing & Capabilities for **AgentyiOS** and **AgentyWidgets**, then run on your iPhone. Debug builds use `io.github.vuxng.Agenty.ios.dev`. Home Screen widgets read the last snapshot the app wrote; if the App Group entitlement is unavailable, the app falls back to its own Application Support folder.
+
+### Xcode Cloud and TestFlight
+
+`Agenty.xcodeproj` stays gitignored. Xcode Cloud runs `ci_scripts/ci_post_clone.sh`, which installs XcodeGen if needed and generates the project plus the shared **AgentyiOS** scheme (Archive uses Release).
+
+Register these Release bundle IDs in App Store Connect before connecting Xcode Cloud:
+
+| Target | Release bundle ID |
+|---|---|
+| AgentyiOS | `io.github.vuxng.Agenty.ios` |
+| AgentyWidgets | `io.github.vuxng.Agenty.ios.widgets` |
+
+Also create the App Group `group.io.github.vuxng.Agenty` and enable it on both IDs. In the Xcode Cloud workflow, archive **AgentyiOS** with Deployment Preparation set to TestFlight. `ITSAppUsesNonExemptEncryption` is `false`, so TestFlight does not ask about export compliance on each build.
+
 ## Build from source
 
 ```sh

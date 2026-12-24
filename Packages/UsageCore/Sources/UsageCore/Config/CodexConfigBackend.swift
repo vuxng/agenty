@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public struct CodexConfigBackend: ConfigBackend {
@@ -243,3 +244,4 @@ public struct CodexConfigBackend: ConfigBackend {
         let overriddenMetadata: Metadata?
     }
 }
+#endif

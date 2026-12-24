@@ -6,6 +6,7 @@ A macOS 27 menu bar app with a main window: SwiftUI, Swift 6 with complete stric
 
 - `Packages/UsageCore`: all logic and all tests (providers, config backends, the store). It builds and tests with SwiftPM alone.
 - `App/`: the SwiftUI app. It compiles only through `Agenty.xcodeproj`, which XcodeGen generates from `project.yml` and git ignores.
+- `iOS/`: the iPhone app (Usage, Widgets, Settings) and shared widget views. `iOSWidgets/` is the WidgetKit extension.
 - `scripts/`: release scripts and their `test-*.sh` tests.
 
 ## Test
@@ -37,9 +38,18 @@ xcodebuild -project Agenty.xcodeproj -scheme Agenty -configuration Debug \
 
 A good build prints `** BUILD SUCCEEDED **`. Debug builds are Agenty Dev (`io.github.vuxng.Agenty.dev`), at `build/DerivedData/Build/Products/Debug/Agenty Dev.app`, and run beside an installed Agenty.
 
+iOS Simulator:
+
+```sh
+xcodebuild -project Agenty.xcodeproj -scheme AgentyiOS -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -derivedDataPath build/DerivedData-iOS build
+```
+
 - `xcodebuild` cannot resolve packages inside the Codex sandbox, so `App/` code compiles only outside it.
 - `xcodebuild` also rewrites `Packages/UsageCore/Package.resolved`: it adds an unrelated Sparkle pin, or changes only the `originHash` line. When the diff is only that, `git checkout -- Packages/UsageCore/Package.resolved` restores the file. Its real pins are swift-subprocess, swift-system and Yams.
 - `App/Info.plist` is generated from `project.yml` and tracked. CI runs `xcodegen generate` and fails when `App/Info.plist` then differs.
+- Xcode Cloud runs `ci_scripts/ci_post_clone.sh` to install XcodeGen and generate `Agenty.xcodeproj`. The project stays gitignored.
 
 ## Scripts
 

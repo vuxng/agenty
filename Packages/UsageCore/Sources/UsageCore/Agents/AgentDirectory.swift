@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public struct AgentDirectory: Sendable {
@@ -78,3 +79,4 @@ public struct AgentDirectory: Sendable {
         return "~/" + path.dropFirst(boundary.count)
     }
 }
+#endif

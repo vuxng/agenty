@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 enum CodexAppServerError: Error {
@@ -45,3 +46,4 @@ struct CodexAppServer: Sendable {
         }
     }
 }
+#endif

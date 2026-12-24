@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "UsageCore",
-    platforms: [.macOS("27.0")],
+    platforms: [.macOS("27.0"), .iOS("18.0")],
     products: [.library(name: "UsageCore", targets: ["UsageCore"])],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-subprocess.git", from: "1.0.0"),
@@ -11,8 +11,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "UsageCore", dependencies: [
-            .product(name: "Subprocess", package: "swift-subprocess"),
-            .product(name: "Yams", package: "Yams"),
+            .product(name: "Subprocess", package: "swift-subprocess", condition: .when(platforms: [.macOS])),
+            .product(name: "Yams", package: "Yams", condition: .when(platforms: [.macOS])),
         ]),
         .testTarget(name: "UsageCoreTests", dependencies: ["UsageCore"], resources: [.copy("Fixtures")]),
     ],

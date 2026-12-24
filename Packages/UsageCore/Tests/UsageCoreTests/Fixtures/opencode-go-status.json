@@ -1,0 +1,10 @@
+{
+  "access": {
+    "endsAt": "2027-01-15T00:00:00Z",
+    "meters": {
+      "fiveHour": { "resetsAt": "2026-11-21T15:00:00.000Z", "limitMicroCents": "50000000", "usedMicroCents": "12000000" },
+      "week": { "resetsAt": "2026-11-23T00:00:00.000Z", "limitMicroCents": 200000000, "usedMicroCents": 80000000 },
+      "month": { "limitMicroCents": 800000000, "usedMicroCents": 300000000 }
+    }
+  }
+}

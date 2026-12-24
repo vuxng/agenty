@@ -1,3 +1,4 @@
+#if os(macOS)
 public typealias ConfigPath = [String]
 
 public enum ConfigValue: Sendable, Hashable {
@@ -150,3 +151,4 @@ public enum ConfigError: Error, Sendable, Equatable {
     case cliNotFound, unsupportedCLI, conflict
     case invalidFile(String), invalidValue(String), readFailed(String), writeFailed(String)
 }
+#endif
