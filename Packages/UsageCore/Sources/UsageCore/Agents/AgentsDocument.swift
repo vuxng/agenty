@@ -1,4 +1,3 @@
-#if os(macOS)
 import Observation
 
 @Observable @MainActor
@@ -37,4 +36,3 @@ public final class AgentsDocument {
         await task.value
     }
 }
-#endif

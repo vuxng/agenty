@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 
 public enum AgentLoadError: Error, Sendable, Equatable {
@@ -26,4 +25,3 @@ public protocol AgentSource: Sendable {
     var directory: AgentDirectory { get }
     func load() async throws(AgentLoadError) -> AgentListing
 }
-#endif

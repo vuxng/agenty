@@ -1,4 +1,3 @@
-#if os(macOS)
 public struct MarkdownLineStyle: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         case heading(level: Int), listItem, plain
@@ -28,4 +27,3 @@ public struct MarkdownLineStyle: Sendable, Equatable {
         }
     }
 }
-#endif

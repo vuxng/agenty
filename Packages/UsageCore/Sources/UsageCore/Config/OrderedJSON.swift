@@ -1,4 +1,3 @@
-#if os(macOS)
 public enum OrderedJSONError: Error, Sendable, Equatable {
     case invalid(line: Int, message: String)
 }
@@ -310,4 +309,3 @@ private struct Parser {
         return value
     }
 }
-#endif

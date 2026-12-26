@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 import Synchronization
 
@@ -108,4 +107,3 @@ public struct OpenCodeProvider: UsageProvider {
         return major < 2 || (major == 2 && (minor < 2 || (minor == 2 && patch == 0 && match.4 != nil)))
     }
 }
-#endif

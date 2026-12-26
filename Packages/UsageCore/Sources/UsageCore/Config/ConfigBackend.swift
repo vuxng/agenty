@@ -1,4 +1,3 @@
-#if os(macOS)
 public protocol ConfigBackend: Sendable {
     var provider: ProviderID { get }
     var file: TextFile { get }
@@ -11,4 +10,3 @@ public protocol ConfigBackend: Sendable {
 extension ConfigBackend {
     public var displayPath: String { "~/.\(provider.rawValue)/\(file.url.lastPathComponent)" }
 }
-#endif

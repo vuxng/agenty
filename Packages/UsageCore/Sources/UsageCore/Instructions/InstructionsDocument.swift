@@ -1,4 +1,3 @@
-#if os(macOS)
 import Observation
 
 @Observable @MainActor
@@ -77,4 +76,3 @@ public final class InstructionsDocument {
         revert()
     }
 }
-#endif

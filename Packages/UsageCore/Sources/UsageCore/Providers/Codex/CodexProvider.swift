@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 import os
 import Synchronization
@@ -106,4 +105,3 @@ public struct CodexProvider: UsageProvider {
         return candidates.filter { !$0.isEmpty && seen.insert($0).inserted }.joined(separator: ":")
     }
 }
-#endif
