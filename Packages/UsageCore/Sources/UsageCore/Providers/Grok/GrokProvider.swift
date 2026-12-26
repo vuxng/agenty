@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 import os
 import Synchronization
@@ -95,4 +94,3 @@ public struct GrokProvider: UsageProvider {
         }
     }
 }
-#endif

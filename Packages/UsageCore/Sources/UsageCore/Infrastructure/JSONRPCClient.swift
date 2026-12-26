@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 import Synchronization
 
@@ -69,4 +68,3 @@ public final class JSONRPCClient: Sendable {
         try await channel.send(String(decoding: data, as: UTF8.self))
     }
 }
-#endif

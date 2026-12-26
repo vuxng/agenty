@@ -1,10 +1,5 @@
 import Foundation
 
-/// Loads a Claude credential. macOS reads Claude Code; iOS supplies a web-session token.
-public protocol CredentialSource: Sendable {
-    func load() async throws -> ClaudeCredential?
-}
-
 /// The OAuth access token Claude Code stores. The refresh token is deliberately never decoded.
 public struct ClaudeCredential: Sendable, Equatable {
     public var accessToken: String

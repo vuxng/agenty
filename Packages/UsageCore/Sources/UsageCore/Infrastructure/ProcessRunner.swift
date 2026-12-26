@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 
 /// A line-oriented duplex channel to a child process. `receive()` returns `nil` at EOF.
@@ -45,4 +44,3 @@ public extension ProcessRunner {
 public enum ProcessRunnerError: Error, Sendable, Equatable {
     case unsuccessfulExit(code: Int32?)
 }
-#endif

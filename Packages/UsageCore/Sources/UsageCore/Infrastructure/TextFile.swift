@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 
 public enum TextFileError: Error, Sendable, Equatable {
@@ -90,4 +89,3 @@ public struct TextFile: Sendable {
             && (error.code == NSFileReadNoSuchFileError || error.code == NSFileNoSuchFileError)
     }
 }
-#endif

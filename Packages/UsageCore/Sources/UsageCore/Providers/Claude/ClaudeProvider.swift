@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 import os
 import Synchronization
@@ -176,4 +175,3 @@ private final class ProfileCache: Sendable {
     func lookup(_ token: String) -> Entry? { entry.withLock { $0?.token == token ? $0 : nil } }
     func store(_ new: Entry) { entry.withLock { $0 = new } }
 }
-#endif

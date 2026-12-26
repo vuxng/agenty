@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 
 public enum AgentFieldValue: Sendable, Equatable {
@@ -49,4 +48,3 @@ public struct AgentDefinition: Sendable, Equatable, Identifiable {
                         description: nil, model: nil, fields: [], prompt: nil, readError: error)
     }
 }
-#endif

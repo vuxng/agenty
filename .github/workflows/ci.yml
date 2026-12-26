@@ -82,10 +82,10 @@ jobs:
         if: steps.guard.outputs.supported == 'true'
         run: bash scripts/test-build-settings.sh
 
-      # Info.plists are generated from project.yml but committed; they must not drift.
+      # App/Info.plist is generated from project.yml but committed; they must not drift.
       - name: Check generated Info.plist is committed
         if: steps.guard.outputs.supported == 'true'
-        run: git diff --exit-code App/Info.plist iOS/Info.plist iOSWidgets/Info.plist
+        run: git diff --exit-code App/Info.plist
 
       - name: Build app
         if: steps.guard.outputs.supported == 'true'
@@ -93,13 +93,6 @@ jobs:
           xcodebuild -project Agenty.xcodeproj -scheme Agenty
           -configuration Debug -destination 'platform=macOS,arch=arm64'
           -derivedDataPath build/DerivedData build CODE_SIGNING_ALLOWED=NO
-
-      - name: Build iOS app
-        if: steps.guard.outputs.supported == 'true'
-        run: >
-          xcodebuild -project Agenty.xcodeproj -scheme AgentyiOS
-          -configuration Debug -destination 'generic/platform=iOS Simulator'
-          -derivedDataPath build/DerivedData-iOS build CODE_SIGNING_ALLOWED=NO
 
   scripts:
     name: scripts
